@@ -4,8 +4,12 @@ class_name RoomController
 ## Locks room exit barriers and aggros enemies in `enemy_group` when the Player enters.
 ## Unlocks the barriers once all enemies in `enemy_group` are defeated.
 
+signal player_entered_room(room_data: Dictionary)
+signal room_cleared_signal(room_data: Dictionary)
+
 @export var enemy_group: StringName = &""
 @export var barriers_node: NodePath
+@export var room_data: Dictionary = {}
 
 var is_active: bool = false
 var is_cleared: bool = false
@@ -18,14 +22,18 @@ func _ready() -> void:
 	_set_barriers_locked(false)
 
 func _on_body_entered(body: Node2D) -> void:
-	if is_active or is_cleared:
-		return
 	if not (body is Player):
+		return
+
+	player_entered_room.emit(room_data)
+
+	if is_active or is_cleared:
 		return
 
 	var enemies := _get_living_enemies()
 	if enemies.is_empty():
 		is_cleared = true
+		room_cleared_signal.emit(room_data)
 		return
 
 	is_active = true
@@ -43,6 +51,7 @@ func _on_enemy_defeated(_enemy: Enemy) -> void:
 		is_cleared = true
 		is_active = false
 		_set_barriers_locked(false)
+		room_cleared_signal.emit(room_data)
 
 func _get_living_enemies() -> Array[Enemy]:
 	var result: Array[Enemy] = []
@@ -57,7 +66,9 @@ func _set_barriers_locked(locked: bool) -> void:
 	if not _barriers_root:
 		return
 	for child in _barriers_root.get_children():
-		if child is StaticBody2D:
+		if child.has_method("set_locked"):
+			child.set_locked(locked)
+		elif child is StaticBody2D:
 			child.visible = locked
 			for sub in child.get_children():
 				if sub is CollisionShape2D:

@@ -23,6 +23,7 @@ signal died
 @onready var hitbox: Area2D = $Hitbox
 @onready var hitbox_shape: CollisionShape2D = $Hitbox/CollisionShape2D
 @onready var hurtbox: Area2D = $Hurtbox
+@onready var camera: Camera2D = $Camera2D
 
 enum State { IDLE, MOVE, ATTACK }
 var current_state: State = State.IDLE
@@ -34,7 +35,14 @@ var attack_timer: float = 0.0
 var last_facing_dir: Vector2 = Vector2.DOWN
 var attack_dir: Vector2 = Vector2.RIGHT
 
+var _hit_this_swing: Dictionary = {}
+var _knockback_vel: Vector2 = Vector2.ZERO
+var _shake_timer: float = 0.0
+var _shake_strength: float = 0.0
+var _slash_vfx_timer: float = 0.0
+
 func _ready() -> void:
+	add_to_group("player")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	hearts = max_hearts
 	health_changed.emit(hearts, max_hearts)
@@ -45,6 +53,25 @@ func _ready() -> void:
 	if hitbox:
 		hitbox.area_entered.connect(_on_hitbox_area_entered)
 		hitbox.body_entered.connect(_on_hitbox_body_entered)
+
+func reset_for_new_run(spawn_pos: Vector2) -> void:
+	global_position = spawn_pos
+	velocity = Vector2.ZERO
+	_knockback_vel = Vector2.ZERO
+	is_dead = false
+	invuln_timer = 0.0
+	attack_timer = 0.0
+	_slash_vfx_timer = 0.0
+	_hit_this_swing.clear()
+	current_state = State.IDLE
+	hearts = max_hearts
+	attack_damage = 25
+	disable_hitbox()
+	if sprite:
+		sprite.modulate = Color.WHITE
+		sprite.rotation = 0.0
+		sprite.play("idle")
+	health_changed.emit(hearts, max_hearts)
 
 func _on_animation_finished() -> void:
 	if current_state == State.ATTACK:
@@ -60,18 +87,28 @@ func setup_default_inputs() -> void:
 	_register_key("move_down", [KEY_S, KEY_DOWN])
 	_register_key("attack", [KEY_J, KEY_Z, KEY_SPACE])
 	_register_mouse("attack", MOUSE_BUTTON_LEFT)
+	_register_key("interact", [KEY_E, KEY_F])
 
 func _register_key(action_name: StringName, keys: Array) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
 	for key in keys:
-		var event = InputEventKey.new()
-		event.physical_keycode = key
-		InputMap.action_add_event(action_name, event)
+		var exists := false
+		for ev in InputMap.action_get_events(action_name):
+			if ev is InputEventKey and ev.physical_keycode == key:
+				exists = true
+				break
+		if not exists:
+			var event = InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action_name, event)
 
 func _register_mouse(action_name: StringName, button: MouseButton) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventMouseButton and ev.button_index == button:
+			return
 	var event = InputEventMouseButton.new()
 	event.button_index = button
 	InputMap.action_add_event(action_name, event)
@@ -80,6 +117,12 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
+
+	_update_camera_shake(delta)
+
+	if _slash_vfx_timer > 0.0:
+		_slash_vfx_timer = max(0.0, _slash_vfx_timer - delta)
+		queue_redraw()
 
 	if invuln_timer > 0.0:
 		invuln_timer -= delta
@@ -95,6 +138,10 @@ func _physics_process(delta: float) -> void:
 	if current_state == State.ATTACK:
 		handle_attack(delta)
 
+	if _knockback_vel.length() > 5.0:
+		velocity = _knockback_vel
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 1600.0 * delta)
+
 	move_and_slide()
 	update_animations()
 
@@ -103,15 +150,31 @@ func _check_enemy_collision() -> void:
 		return
 	for body in hurtbox.get_overlapping_bodies():
 		if body.is_in_group("enemy") and not body.get("is_dead"):
-			take_player_damage(1)
+			var push_dir := (global_position - body.global_position).normalized()
+			if push_dir == Vector2.ZERO:
+				push_dir = -last_facing_dir
+			take_player_damage(1, push_dir)
 			return
 
-func take_player_damage(amount: int = 1) -> void:
+func heal(amount: int = 1) -> void:
+	if is_dead:
+		return
+	hearts = min(max_hearts, hearts + amount)
+	health_changed.emit(hearts, max_hearts)
+	if sprite:
+		var tween = create_tween()
+		sprite.modulate = Color(0.5, 1.5, 0.7, 1.0)
+		tween.tween_property(sprite, "modulate", Color.WHITE, 0.28)
+
+func take_player_damage(amount: int = 1, knock_dir: Vector2 = Vector2.ZERO) -> void:
 	if is_dead or invuln_timer > 0.0:
 		return
 	hearts = max(0, hearts - amount)
 	health_changed.emit(hearts, max_hearts)
 	invuln_timer = hurt_invuln_duration
+	if knock_dir != Vector2.ZERO:
+		_knockback_vel = knock_dir.normalized() * 320.0
+	_trigger_shake(6.5, 0.18)
 
 	if sprite:
 		var tween = create_tween()
@@ -125,6 +188,23 @@ func take_player_damage(amount: int = 1) -> void:
 			sprite.modulate = Color(0.7, 0.2, 0.2, 0.7)
 		died.emit()
 
+func _trigger_shake(strength: float, duration: float) -> void:
+	_shake_strength = max(_shake_strength, strength)
+	_shake_timer = max(_shake_timer, duration)
+
+func _update_camera_shake(delta: float) -> void:
+	if not camera:
+		return
+	if _shake_timer > 0.0:
+		_shake_timer -= delta
+		camera.offset = Vector2(
+			randf_range(-_shake_strength, _shake_strength),
+			randf_range(-_shake_strength, _shake_strength)
+		)
+	else:
+		_shake_strength = 0.0
+		camera.offset = Vector2.ZERO
+
 # ==============================================================================
 # STATE HANDLERS
 # ==============================================================================
@@ -133,7 +213,6 @@ func handle_movement(delta: float) -> void:
 	if current_state != State.ATTACK and Input.is_action_just_pressed("attack"):
 		start_attack()
 
-	# 4/8-directional movement vector (works both while idle/moving and while attacking)
 	var input_vector = Vector2(
 		Input.get_axis("move_left", "move_right"),
 		Input.get_axis("move_up", "move_down")
@@ -157,6 +236,7 @@ func handle_attack(delta: float) -> void:
 	# Active hitbox during middle frames of the swing
 	if attack_timer > 0.08 and attack_timer < 0.35:
 		enable_hitbox()
+		_scan_overlapping_targets()
 	else:
 		disable_hitbox()
 
@@ -167,14 +247,26 @@ func handle_attack(delta: float) -> void:
 func start_attack() -> void:
 	current_state = State.ATTACK
 	attack_timer = attack_duration
+	_hit_this_swing.clear()
 	var to_mouse = get_global_mouse_position() - (global_position + Vector2(0.0, -18.0))
 	if to_mouse.length() > 1.0:
 		attack_dir = to_mouse.normalized()
 	else:
 		attack_dir = last_facing_dir.normalized() if last_facing_dir != Vector2.ZERO else Vector2.RIGHT
+	_slash_vfx_timer = 0.16
+	queue_redraw()
 	if sprite:
 		sprite.play("attack")
 	update_hitbox_position()
+
+func _draw() -> void:
+	if _slash_vfx_timer <= 0.0:
+		return
+	var t := _slash_vfx_timer / 0.16
+	var center := Vector2(0.0, -18.0) + attack_dir * 26.0
+	var base_angle := attack_dir.angle()
+	draw_arc(center, 42.0, base_angle - 0.85, base_angle + 0.85, 14, Color(1.0, 0.92, 0.65, 0.55 * t), 4.0)
+	draw_arc(center, 34.0, base_angle - 0.70, base_angle + 0.70, 12, Color(1.0, 1.0, 1.0, 0.70 * t), 2.0)
 
 func enable_hitbox() -> void:
 	if hitbox_shape:
@@ -189,7 +281,6 @@ func disable_hitbox() -> void:
 func update_hitbox_position() -> void:
 	if not hitbox:
 		return
-	# Mouse-aimed 360-degree hitbox placement around character center
 	var aim_dir = attack_dir.normalized() if attack_dir != Vector2.ZERO else Vector2.RIGHT
 	hitbox.position = Vector2(0.0, -18.0) + aim_dir * 48.0
 	hitbox.rotation = aim_dir.angle()
@@ -218,8 +309,6 @@ func update_animations() -> void:
 		sprite.play("idle")
 		return
 
-	# State.MOVE
-	# Determine dominant direction: Up, Down, or Side
 	if abs(last_facing_dir.y) > abs(last_facing_dir.x) and last_facing_dir.y < -0.3:
 		sprite.play("walk_up")
 	elif abs(last_facing_dir.y) > abs(last_facing_dir.x) and last_facing_dir.y > 0.3:
@@ -232,12 +321,26 @@ func update_animations() -> void:
 # HIT DETECTION
 # ==============================================================================
 
+func _scan_overlapping_targets() -> void:
+	if not hitbox:
+		return
+	for body in hitbox.get_overlapping_bodies():
+		_try_hit_body(body)
+
 func _on_hitbox_area_entered(area: Area2D) -> void:
 	if area.is_in_group("hurtbox"):
-		print("[Combat] Hit connected on hurtbox!")
+		pass
 
 func _on_hitbox_body_entered(body: Node2D) -> void:
-	if body != self and body.has_method("take_damage"):
-		var knock_dir = int(sign(attack_dir.x)) if attack_dir.x != 0 else 1
-		body.take_damage(attack_damage, knock_dir)
-		print("[Combat] Hit target: ", body.name)
+	_try_hit_body(body)
+
+func _try_hit_body(body: Node2D) -> void:
+	if body == self or not is_instance_valid(body):
+		return
+	var id := body.get_instance_id()
+	if _hit_this_swing.has(id):
+		return
+	if body.has_method("take_damage"):
+		_hit_this_swing[id] = true
+		body.take_damage(attack_damage, attack_dir)
+		_trigger_shake(3.0, 0.09)
