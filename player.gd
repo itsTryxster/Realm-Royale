@@ -5,6 +5,9 @@ class_name Player
 # TOP-DOWN PLAYER CONTROLLER (Idle, Walk Up/Down/Side, Attack)
 # ==============================================================================
 
+const HIT_SPARK_VFX := preload("res://hit_spark_vfx.tscn")
+const SMOKE_PUFF_VFX := preload("res://smoke_puff_vfx.tscn")
+
 signal health_changed(current_hearts: int, max_hearts: int)
 signal died
 
@@ -18,12 +21,20 @@ signal died
 @export var max_hearts: int = 5
 @export var hurt_invuln_duration: float = 1.0
 
+@export var dash_speed: float = 640.0
+@export var dash_duration: float = 0.16
+@export var dash_cooldown: float = 0.55
+@export var dash_invuln_duration: float = 0.5
+
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var hitbox: Area2D = $Hitbox
 @onready var hitbox_shape: CollisionShape2D = $Hitbox/CollisionShape2D
 @onready var hurtbox: Area2D = $Hurtbox
 @onready var camera: Camera2D = $Camera2D
+@onready var weapon_pivot: Node2D = $WeaponPivot
+@onready var weapon_sprite: Sprite2D = $WeaponPivot/WeaponSprite
+@onready var slash_vfx: AnimatedSprite2D = $WeaponPivot/SlashVFX
 
 enum State { IDLE, MOVE, ATTACK }
 var current_state: State = State.IDLE
@@ -32,14 +43,17 @@ var hearts: int = 5
 var invuln_timer: float = 0.0
 var is_dead: bool = false
 var attack_timer: float = 0.0
+var dash_timer: float = 0.0
+var dash_cooldown_timer: float = 0.0
+var dash_dir: Vector2 = Vector2.RIGHT
 var last_facing_dir: Vector2 = Vector2.DOWN
 var attack_dir: Vector2 = Vector2.RIGHT
 
 var _hit_this_swing: Dictionary = {}
+var _dash_phased_enemies: Array[Node] = []
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
-var _slash_vfx_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -50,6 +64,9 @@ func _ready() -> void:
 	disable_hitbox()
 	if sprite:
 		sprite.animation_finished.connect(_on_animation_finished)
+	if slash_vfx:
+		slash_vfx.visible = false
+		slash_vfx.animation_finished.connect(_on_slash_vfx_finished)
 	if hitbox:
 		hitbox.area_entered.connect(_on_hitbox_area_entered)
 		hitbox.body_entered.connect(_on_hitbox_body_entered)
@@ -61,8 +78,12 @@ func reset_for_new_run(spawn_pos: Vector2) -> void:
 	is_dead = false
 	invuln_timer = 0.0
 	attack_timer = 0.0
-	_slash_vfx_timer = 0.0
+	dash_timer = 0.0
+	_set_enemy_phase(false)
 	_hit_this_swing.clear()
+	if slash_vfx:
+		slash_vfx.visible = false
+		slash_vfx.stop()
 	current_state = State.IDLE
 	hearts = max_hearts
 	attack_damage = 25
@@ -85,8 +106,9 @@ func setup_default_inputs() -> void:
 	_register_key("move_right", [KEY_D, KEY_RIGHT])
 	_register_key("move_up", [KEY_W, KEY_UP])
 	_register_key("move_down", [KEY_S, KEY_DOWN])
-	_register_key("attack", [KEY_J, KEY_Z, KEY_SPACE])
+	_register_key("attack", [KEY_J, KEY_Z])
 	_register_mouse("attack", MOUSE_BUTTON_LEFT)
+	_register_key("dash", [KEY_SPACE])
 	_register_key("interact", [KEY_E, KEY_F])
 
 func _register_key(action_name: StringName, keys: Array) -> void:
@@ -120,9 +142,8 @@ func _physics_process(delta: float) -> void:
 
 	_update_camera_shake(delta)
 
-	if _slash_vfx_timer > 0.0:
-		_slash_vfx_timer = max(0.0, _slash_vfx_timer - delta)
-		queue_redraw()
+	if dash_cooldown_timer > 0.0:
+		dash_cooldown_timer = max(0.0, dash_cooldown_timer - delta)
 
 	if invuln_timer > 0.0:
 		invuln_timer -= delta
@@ -133,17 +154,69 @@ func _physics_process(delta: float) -> void:
 			sprite.modulate.a = 1.0
 		_check_enemy_collision()
 
-	handle_movement(delta)
+	if Input.is_action_just_pressed("dash") and dash_timer <= 0.0 and dash_cooldown_timer <= 0.0:
+		start_dash()
+
+	if dash_timer > 0.0:
+		dash_timer -= delta
+		velocity = dash_dir * dash_speed
+		if dash_timer <= 0.0:
+			_set_enemy_phase(false)
+	else:
+		handle_movement(delta)
 
 	if current_state == State.ATTACK:
 		handle_attack(delta)
+	else:
+		_update_weapon_float()
 
-	if _knockback_vel.length() > 5.0:
+	if _knockback_vel.length() > 5.0 and dash_timer <= 0.0:
 		velocity = _knockback_vel
 		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 1600.0 * delta)
 
 	move_and_slide()
 	update_animations()
+
+func start_dash() -> void:
+	var input_vector := Vector2(
+		Input.get_axis("move_left", "move_right"),
+		Input.get_axis("move_up", "move_down")
+	)
+	if input_vector != Vector2.ZERO:
+		dash_dir = input_vector.normalized()
+		last_facing_dir = dash_dir
+	elif last_facing_dir != Vector2.ZERO:
+		dash_dir = last_facing_dir.normalized()
+	else:
+		dash_dir = Vector2.DOWN
+
+	dash_timer = dash_duration
+	dash_cooldown_timer = dash_cooldown
+	invuln_timer = max(invuln_timer, dash_invuln_duration)
+	_set_enemy_phase(true)
+	_spawn_smoke_puff(global_position + Vector2(0.0, -8.0))
+
+func _set_enemy_phase(enabled: bool) -> void:
+	if enabled:
+		_set_enemy_phase(false)
+		for node in get_tree().get_nodes_in_group("enemy"):
+			if node is PhysicsBody2D and is_instance_valid(node):
+				add_collision_exception_with(node)
+				_dash_phased_enemies.append(node)
+	else:
+		for node in _dash_phased_enemies:
+			if is_instance_valid(node):
+				remove_collision_exception_with(node)
+		_dash_phased_enemies.clear()
+
+func _spawn_smoke_puff(world_pos: Vector2) -> void:
+	if not get_parent():
+		return
+	var puff := SMOKE_PUFF_VFX.instantiate() as AnimatedSprite2D
+	if puff:
+		get_parent().add_child(puff)
+		puff.global_position = world_pos
+		puff.flip_h = (dash_dir.x < 0)
 
 func _check_enemy_collision() -> void:
 	if not hurtbox:
@@ -233,6 +306,15 @@ func handle_attack(delta: float) -> void:
 	attack_timer -= delta
 	update_hitbox_position()
 
+	# Sweep floating sword along the slash arc
+	if weapon_pivot and weapon_sprite:
+		weapon_pivot.rotation = attack_dir.angle()
+		var progress := clampf(1.0 - (attack_timer / attack_duration), 0.0, 1.0)
+		var swing_dir := -1.0 if attack_dir.x < 0 else 1.0
+		var arc_angle := lerpf(-1.35 * swing_dir, 1.35 * swing_dir, progress)
+		weapon_sprite.position = Vector2(cos(arc_angle), sin(arc_angle)) * 28.0
+		weapon_sprite.rotation = arc_angle + deg_to_rad(45.0)
+
 	# Active hitbox during middle frames of the swing
 	if attack_timer > 0.08 and attack_timer < 0.35:
 		enable_hitbox()
@@ -253,20 +335,30 @@ func start_attack() -> void:
 		attack_dir = to_mouse.normalized()
 	else:
 		attack_dir = last_facing_dir.normalized() if last_facing_dir != Vector2.ZERO else Vector2.RIGHT
-	_slash_vfx_timer = 0.16
-	queue_redraw()
+	if weapon_pivot:
+		weapon_pivot.rotation = attack_dir.angle()
+	if slash_vfx:
+		slash_vfx.visible = true
+		slash_vfx.flip_v = (attack_dir.x < 0)
+		slash_vfx.frame = 0
+		slash_vfx.play("slash")
 	if sprite:
 		sprite.play("attack")
 	update_hitbox_position()
 
-func _draw() -> void:
-	if _slash_vfx_timer <= 0.0:
+func _update_weapon_float() -> void:
+	if not weapon_pivot or not weapon_sprite:
 		return
-	var t := _slash_vfx_timer / 0.16
-	var center := Vector2(0.0, -18.0) + attack_dir * 26.0
-	var base_angle := attack_dir.angle()
-	draw_arc(center, 42.0, base_angle - 0.85, base_angle + 0.85, 14, Color(1.0, 0.92, 0.65, 0.55 * t), 4.0)
-	draw_arc(center, 34.0, base_angle - 0.70, base_angle + 0.70, 12, Color(1.0, 1.0, 1.0, 0.70 * t), 2.0)
+	var to_mouse := get_global_mouse_position() - weapon_pivot.global_position
+	if to_mouse.length() > 1.0:
+		weapon_pivot.rotation = to_mouse.angle()
+	var bob := sin(Time.get_ticks_msec() * 0.006) * 2.0
+	weapon_sprite.position = Vector2(22.0, bob)
+	weapon_sprite.rotation = deg_to_rad(45.0)
+
+func _on_slash_vfx_finished() -> void:
+	if slash_vfx:
+		slash_vfx.visible = false
 
 func enable_hitbox() -> void:
 	if hitbox_shape:
@@ -295,23 +387,24 @@ func update_animations() -> void:
 
 	if current_state == State.ATTACK:
 		var aim_dir = attack_dir.normalized() if attack_dir != Vector2.ZERO else Vector2.RIGHT
-		if aim_dir.x < 0:
-			sprite.flip_h = true
-			sprite.rotation = clamp(-aim_dir.y * 0.55, -0.55, 0.55)
-		else:
-			sprite.flip_h = false
-			sprite.rotation = clamp(aim_dir.y * 0.55, -0.55, 0.55)
+		sprite.rotation = 0.0
+		sprite.flip_h = (aim_dir.x < 0)
 		return
 
 	sprite.rotation = 0.0
 
 	if current_state == State.IDLE:
+		sprite.flip_h = false
 		sprite.play("idle")
 		return
 
-	if abs(last_facing_dir.y) > abs(last_facing_dir.x) and last_facing_dir.y < -0.3:
+	# Use move_UP (walk_up) when moving north or diagonally north,
+	# and move_DOWN (walk_down) when moving south or diagonally south
+	if last_facing_dir.y < -0.1:
+		sprite.flip_h = false
 		sprite.play("walk_up")
-	elif abs(last_facing_dir.y) > abs(last_facing_dir.x) and last_facing_dir.y > 0.3:
+	elif last_facing_dir.y > 0.1:
+		sprite.flip_h = false
 		sprite.play("walk_down")
 	else:
 		sprite.play("walk_side")
@@ -343,4 +436,14 @@ func _try_hit_body(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		_hit_this_swing[id] = true
 		body.take_damage(attack_damage, attack_dir)
+		_spawn_hit_spark(body.global_position + Vector2(0.0, -22.0))
 		_trigger_shake(3.0, 0.09)
+
+func _spawn_hit_spark(world_pos: Vector2) -> void:
+	if not get_parent():
+		return
+	var spark := HIT_SPARK_VFX.instantiate() as Node2D
+	if spark:
+		spark.global_position = world_pos
+		spark.rotation = attack_dir.angle()
+		get_parent().add_child(spark)

@@ -1,61 +1,46 @@
-[gd_scene load_steps=61 format=3]
+[gd_scene load_steps=65 format=3]
 
 [ext_resource type="Script" path="res://player.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_0.png" id="2_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_1.png" id="3_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_2.png" id="4_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_3.png" id="5_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_4.png" id="6_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_5.png" id="7_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_6.png" id="8_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_7.png" id="9_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_8.png" id="10_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_9.png" id="11_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_10.png" id="12_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_11.png" id="13_tex"]
-[ext_resource type="Texture2D" path="res://sprites/idle/idle_12.png" id="14_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_0.png" id="15_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_1.png" id="16_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_2.png" id="17_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_3.png" id="18_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_4.png" id="19_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_5.png" id="20_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_6.png" id="21_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_7.png" id="22_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_side/walk_side_8.png" id="23_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_0.png" id="24_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_1.png" id="25_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_2.png" id="26_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_3.png" id="27_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_4.png" id="28_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_5.png" id="29_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_6.png" id="30_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_7.png" id="31_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_up/walk_up_8.png" id="32_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_0.png" id="33_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_1.png" id="34_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_2.png" id="35_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_3.png" id="36_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_4.png" id="37_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_5.png" id="38_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_6.png" id="39_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_7.png" id="40_tex"]
-[ext_resource type="Texture2D" path="res://sprites/walk_down/walk_down_8.png" id="41_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_0.png" id="42_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_1.png" id="43_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_2.png" id="44_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_3.png" id="45_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_4.png" id="46_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_5.png" id="47_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_6.png" id="48_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_7.png" id="49_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_8.png" id="50_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_9.png" id="51_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_10.png" id="52_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_11.png" id="53_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_12.png" id="54_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_13.png" id="55_tex"]
-[ext_resource type="Texture2D" path="res://sprites/attack/attack_14.png" id="56_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0001.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0002.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0003.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0004.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0005.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0006.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0007.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0008.png" id="9_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0009.png" id="10_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0010.png" id="11_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0011.png" id="12_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0012.png" id="13_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0013.png" id="14_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0014.png" id="15_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0015.png" id="16_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0016.png" id="17_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0017.png" id="18_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0018.png" id="19_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0019.png" id="20_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0020.png" id="21_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0021.png" id="22_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0022.png" id="23_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0023.png" id="24_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0024.png" id="25_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0025.png" id="26_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0026.png" id="27_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0027.png" id="28_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0028.png" id="29_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0029.png" id="30_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0030.png" id="31_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0031.png" id="32_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0032.png" id="33_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0033.png" id="34_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0034.png" id="35_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0035.png" id="36_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0036.png" id="37_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0037.png" id="38_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0038.png" id="39_tex"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/full_swords.png" id="40_swords"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/sword_slash_sheet.png" id="41_slash_sheet"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_player"]
 animations = [
@@ -112,6 +97,10 @@ animations = [
 {
 "duration": 1.0,
 "texture": ExtResource("14_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("15_tex")
 }
 ],
 "loop": true,
@@ -120,10 +109,6 @@ animations = [
 },
 {
 "frames": [
-{
-"duration": 1.0,
-"texture": ExtResource("15_tex")
-},
 {
 "duration": 1.0,
 "texture": ExtResource("16_tex")
@@ -159,7 +144,7 @@ animations = [
 ],
 "loop": true,
 "name": &"walk_side",
-"speed": 16.0
+"speed": 12.0
 },
 {
 "frames": [
@@ -194,18 +179,18 @@ animations = [
 {
 "duration": 1.0,
 "texture": ExtResource("31_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("32_tex")
 }
 ],
 "loop": true,
 "name": &"walk_up",
-"speed": 16.0
+"speed": 12.0
 },
 {
 "frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("32_tex")
+},
 {
 "duration": 1.0,
 "texture": ExtResource("33_tex")
@@ -233,86 +218,172 @@ animations = [
 {
 "duration": 1.0,
 "texture": ExtResource("39_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("40_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("41_tex")
 }
 ],
 "loop": true,
 "name": &"walk_down",
-"speed": 16.0
+"speed": 12.0
 },
 {
 "frames": [
 {
 "duration": 1.0,
-"texture": ExtResource("42_tex")
+"texture": ExtResource("16_tex")
 },
 {
 "duration": 1.0,
-"texture": ExtResource("43_tex")
+"texture": ExtResource("18_tex")
 },
 {
 "duration": 1.0,
-"texture": ExtResource("44_tex")
+"texture": ExtResource("20_tex")
 },
 {
 "duration": 1.0,
-"texture": ExtResource("45_tex")
+"texture": ExtResource("22_tex")
 },
 {
 "duration": 1.0,
-"texture": ExtResource("46_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("47_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("48_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("49_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("50_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("51_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("52_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("53_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("54_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("55_tex")
-},
-{
-"duration": 1.0,
-"texture": ExtResource("56_tex")
+"texture": ExtResource("23_tex")
 }
 ],
 "loop": false,
 "name": &"attack",
-"speed": 36.0
+"speed": 14.0
+}
+]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sword"]
+atlas = ExtResource("40_swords")
+region = Rect2(64, 16, 16, 16)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_0"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_2"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(272, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(408, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_4"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(544, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_5"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_6"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_7"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(272, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_8"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(408, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_9"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(544, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_10"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_11"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_12"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(272, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_13"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(408, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_14"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(544, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_15"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 312, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_16"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 312, 136, 104)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_slash"]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_8")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_9")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_10")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_11")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_12")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_13")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_14")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_15")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_16")
+}
+],
+"loop": false,
+"name": &"slash",
+"speed": 40.0
 }
 ]
 
@@ -333,11 +404,29 @@ script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
-position = Vector2(0, -35)
-scale = Vector2(0.22, 0.22)
+position = Vector2(0, -26)
+scale = Vector2(1.8, 1.8)
 sprite_frames = SubResource("SpriteFrames_player")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="WeaponPivot" type="Node2D" parent="."]
+position = Vector2(0, -18)
+
+[node name="WeaponSprite" type="Sprite2D" parent="WeaponPivot"]
+texture_filter = 1
+position = Vector2(22, 0)
+rotation = 0.785398
+scale = Vector2(2.1, 2.1)
+texture = SubResource("AtlasTexture_sword")
+
+[node name="SlashVFX" type="AnimatedSprite2D" parent="WeaponPivot"]
+visible = false
+texture_filter = 1
+position = Vector2(36, 0)
+scale = Vector2(1.05, 1.05)
+sprite_frames = SubResource("SpriteFrames_slash")
+animation = &"slash"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -14)

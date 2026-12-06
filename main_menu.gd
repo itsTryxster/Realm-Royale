@@ -8,7 +8,8 @@ const DEFAULT_KEY_BINDINGS := {
 	"move_down": [KEY_S, KEY_DOWN],
 	"move_left": [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
-	"attack": [KEY_J, KEY_Z, KEY_SPACE],
+	"attack": [KEY_J, KEY_Z],
+	"dash": [KEY_SPACE],
 	"interact": [KEY_E, KEY_F],
 }
 
@@ -22,6 +23,7 @@ const ACTION_LABELS := [
 	{"action": &"move_left", "label": "Move Left"},
 	{"action": &"move_right", "label": "Move Right"},
 	{"action": &"attack", "label": "Attack"},
+	{"action": &"dash", "label": "Dash"},
 	{"action": &"interact", "label": "Interact / Open Chest"},
 ]
 
