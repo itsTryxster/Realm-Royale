@@ -37,6 +37,8 @@ const ACTION_LABELS := [
 @onready var master_value_label: Label = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/AudioSection/MasterRow/MasterValueLabel
 @onready var music_slider: HSlider = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/AudioSection/MusicRow/MusicSlider
 @onready var music_value_label: Label = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/AudioSection/MusicRow/MusicValueLabel
+@onready var sfx_slider: HSlider = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/AudioSection/SFXRow/SFXSlider
+@onready var sfx_value_label: Label = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/AudioSection/SFXRow/SFXValueLabel
 @onready var mute_toggle: CheckButton = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/AudioSection/MuteRow/MuteToggle
 @onready var controls_list: VBoxContainer = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/ControlsSection/ControlsScroll/ControlsList
 @onready var reset_controls_button: Button = $SettingsOverlay/CenterContainer/SettingsPanel/MarginContainer/VBoxContainer/ControlsSection/ControlsHeaderRow/ResetControlsButton
@@ -46,6 +48,7 @@ const ACTION_LABELS := [
 
 var _master_bus_idx: int = 0
 var _music_bus_idx: int = -1
+var _sfx_bus_idx: int = -1
 var _rebinding_action: StringName = &""
 var _action_buttons: Dictionary = {}
 
@@ -94,6 +97,8 @@ func _connect_signals() -> void:
 
 	master_slider.value_changed.connect(_on_master_volume_changed)
 	music_slider.value_changed.connect(_on_music_volume_changed)
+	if sfx_slider:
+		sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	mute_toggle.toggled.connect(_on_mute_toggled)
 	reset_controls_button.pressed.connect(_on_reset_controls_pressed)
 
@@ -112,6 +117,13 @@ func _setup_audio_buses() -> void:
 		AudioServer.add_bus(_music_bus_idx)
 		AudioServer.set_bus_name(_music_bus_idx, MUSIC_BUS_NAME)
 		AudioServer.set_bus_send(_music_bus_idx, &"Master")
+
+	_sfx_bus_idx = AudioServer.get_bus_index(&"SFX")
+	if _sfx_bus_idx < 0:
+		_sfx_bus_idx = AudioServer.bus_count
+		AudioServer.add_bus(_sfx_bus_idx)
+		AudioServer.set_bus_name(_sfx_bus_idx, &"SFX")
+		AudioServer.set_bus_send(_sfx_bus_idx, &"Master")
 
 
 func _setup_music() -> void:
@@ -138,6 +150,12 @@ func _sync_audio_ui() -> void:
 	music_slider.set_value_no_signal(clampf(music_linear, 0.0, 1.0))
 	music_value_label.text = "%d%%" % roundi(music_slider.value * 100.0)
 
+	if sfx_slider and _sfx_bus_idx >= 0:
+		var sfx_linear := db_to_linear(AudioServer.get_bus_volume_db(_sfx_bus_idx))
+		sfx_slider.set_value_no_signal(clampf(sfx_linear, 0.0, 1.0))
+		if sfx_value_label:
+			sfx_value_label.text = "%d%%" % roundi(sfx_slider.value * 100.0)
+
 	mute_toggle.set_pressed_no_signal(AudioServer.is_bus_mute(_master_bus_idx))
 
 
@@ -158,6 +176,13 @@ func _on_master_volume_changed(value: float) -> void:
 func _on_music_volume_changed(value: float) -> void:
 	_set_bus_linear_volume(_music_bus_idx, value)
 	music_value_label.text = "%d%%" % roundi(value * 100.0)
+
+
+func _on_sfx_volume_changed(value: float) -> void:
+	_set_bus_linear_volume(_sfx_bus_idx, value)
+	if sfx_value_label:
+		sfx_value_label.text = "%d%%" % roundi(value * 100.0)
+	SFX.play_sample()
 
 
 func _on_mute_toggled(toggled_on: bool) -> void:
@@ -330,12 +355,14 @@ func _on_reset_controls_pressed() -> void:
 
 
 func _on_start_pressed() -> void:
+	SFX.play("ui_countdown_go")
 	if music_player and music_player.playing:
 		music_player.stop()
 	get_tree().change_scene_to_file(GAME_SCENE_PATH)
 
 
 func _on_settings_pressed() -> void:
+	SFX.play("ui_popup_in")
 	_sync_audio_ui()
 	_build_controls_list()
 	if menu_container:
@@ -347,6 +374,7 @@ func _on_settings_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
+	SFX.play("ui_back")
 	_cancel_rebind()
 	if settings_overlay:
 		settings_overlay.visible = false

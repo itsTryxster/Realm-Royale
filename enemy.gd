@@ -284,6 +284,7 @@ func take_damage(amount: int, knockback_dir = 1) -> void:
 
 	if sprite:
 		if health > 0:
+			SFX.play("enemy_hit")
 			sprite.play("hurt")
 		var tween = create_tween()
 		sprite.modulate = Color(1.6, 0.35, 0.35)
@@ -292,6 +293,7 @@ func take_damage(amount: int, knockback_dir = 1) -> void:
 	if health <= 0:
 		is_dead = true
 		is_aggroed = false
+		SFX.play("enemy_defeat")
 		if collision_shape:
 			collision_shape.set_deferred("disabled", true)
 		if hp_bar:
@@ -482,6 +484,7 @@ func _spawn_attack_vfx() -> void:
 	vfx.global_position = spawn_pos
 	get_parent().add_child(vfx)
 	_active_vfx = vfx
+	SFX.play("sword_swing")
 
 func _spawn_hit_vfx(hit_pos: Vector2) -> void:
 	if not get_parent():

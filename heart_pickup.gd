@@ -33,6 +33,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if player.hearts >= player.max_hearts:
 		return
 	_collected = true
+	SFX.play("heart_collect")
 	player.heal(heal_amount)
 	var tw := create_tween()
 	tw.parallel().tween_property(self, "position:y", position.y - 24.0, 0.22)

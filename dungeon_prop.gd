@@ -145,6 +145,7 @@ func take_damage(amount: int, _knockback = 0) -> void:
 
 func _break_prop() -> void:
 	_destructible = false
+	SFX.play("block_break")
 	if collision_shape:
 		collision_shape.set_deferred("disabled", true)
 

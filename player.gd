@@ -195,6 +195,7 @@ func start_dash() -> void:
 	invuln_timer = max(invuln_timer, dash_invuln_duration)
 	_set_enemy_phase(true)
 	_spawn_smoke_puff(global_position + Vector2(0.0, -8.0))
+	SFX.play("dash")
 
 func _set_enemy_phase(enabled: bool) -> void:
 	if enabled:
@@ -242,6 +243,7 @@ func heal(amount: int = 1) -> void:
 func take_player_damage(amount: int = 1, knock_dir: Vector2 = Vector2.ZERO) -> void:
 	if is_dead or invuln_timer > 0.0:
 		return
+	SFX.play("hurt")
 	hearts = max(0, hearts - amount)
 	health_changed.emit(hearts, max_hearts)
 	invuln_timer = hurt_invuln_duration
@@ -342,6 +344,7 @@ func start_attack() -> void:
 		slash_vfx.flip_v = (attack_dir.x < 0)
 		slash_vfx.frame = 0
 		slash_vfx.play("slash")
+	SFX.play("sword_swing")
 	if sprite:
 		sprite.play("attack")
 	update_hitbox_position()

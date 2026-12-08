@@ -84,6 +84,7 @@ func open_chest(opener: Player) -> void:
 	if is_open or locked:
 		return
 	is_open = true
+	SFX.play("chest_open")
 	if sprite:
 		sprite.modulate = Color.WHITE
 		sprite.play(&"open")
