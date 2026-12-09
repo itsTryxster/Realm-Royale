@@ -69,6 +69,17 @@ const WALL_CRACKS_TEX := preload("res://PNG/decorative_cracks_walls.png")
 const FIRE_ZONE_TEX := preload("res://Dungeon tileset.png")
 const CREEPY_CRYPT_TEX := preload("res://assets/dungeon/level5to6/TGOD_CreepyCrypt.png")
 const ENEMY_SCENE := preload("res://enemy.tscn")
+const ENEMY_CRIMSON_IMP_SCENE := preload("res://enemies/crimson_imp.tscn")
+const ENEMY_DEMON_HAMMER_SCENE := preload("res://enemies/demon_hammer_warrior.tscn")
+const ENEMY_DEMON_WINGBLADE_SCENE := preload("res://enemies/demon_wingblade.tscn")
+const BOSS_DEMONIC_REAPER_SCENE := preload("res://enemies/demonic_reaper_boss.tscn")
+const BOSS_PIXEL_DEMONESS_SCENE := preload("res://enemies/pixel_demoness_boss.tscn")
+const ENEMY_DARK_KNIGHT_SHIELD_SCENE := preload("res://enemies/dark_knight_shield.tscn")
+const ENEMY_DARK_KNIGHT_SPEAR_SCENE := preload("res://enemies/dark_knight_spear.tscn")
+const ENEMY_MINOTAUR_WARRIOR_SCENE := preload("res://enemies/minotaur_warrior.tscn")
+const BOSS_MAGMA_GOLEM_SCENE := preload("res://enemies/magma_golem_boss.tscn")
+const BOSS_DEMONIC_KNIGHT_SCENE := preload("res://enemies/demonic_knight_boss.tscn")
+const BOSS_CRIMSON_WARLOCK_SCENE := preload("res://enemies/crimson_warlock_boss.tscn")
 const PROP_SCENE := preload("res://dungeon_prop.tscn")
 const CHEST_SCENE := preload("res://chest.tscn")
 const BARRIER_SCRIPT := preload("res://room_barrier.gd")
@@ -1471,13 +1482,39 @@ func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 				spawns.append({"tile": Vector2i(cx + 4, cy), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
 
 	for s in spawns:
-		var enemy := ENEMY_SCENE.instantiate() as Enemy
+		var scene := _get_enemy_scene_for_spawn(_current_level, s["type"], s["boss"])
+		var enemy := scene.instantiate() as Enemy
 		enemy.enemy_type = s["type"]
 		enemy.is_boss = s["boss"]
 		enemy.stage_level = _current_level
 		enemy.position = _tile_to_world(s["tile"])
 		enemy.add_to_group(group_name)
 		_enemies_root.add_child(enemy)
+
+func _get_enemy_scene_for_spawn(level: int, etype: Enemy.Type, is_boss_unit: bool) -> PackedScene:
+	if level <= 2:
+		return ENEMY_SCENE
+	if level == 3 or level == 4:
+		if is_boss_unit:
+			return BOSS_DEMONIC_REAPER_SCENE if level == 3 else BOSS_PIXEL_DEMONESS_SCENE
+		match etype:
+			Enemy.Type.RED_HOOD, Enemy.Type.EYEBAT:
+				return ENEMY_CRIMSON_IMP_SCENE
+			Enemy.Type.MOSS_GOLEM, Enemy.Type.BARBARIAN:
+				return ENEMY_DEMON_HAMMER_SCENE
+			_:
+				return ENEMY_DEMON_WINGBLADE_SCENE
+	if level >= 7 and is_boss_unit:
+		return BOSS_CRIMSON_WARLOCK_SCENE
+	if is_boss_unit:
+		return BOSS_MAGMA_GOLEM_SCENE if level == 5 else BOSS_DEMONIC_KNIGHT_SCENE
+	match etype:
+		Enemy.Type.RED_HOOD, Enemy.Type.EYEBAT, Enemy.Type.YELLOW_FIGHTER:
+			return ENEMY_DARK_KNIGHT_SPEAR_SCENE
+		Enemy.Type.BARBARIAN, Enemy.Type.MOSS_GOLEM:
+			return ENEMY_MINOTAUR_WARRIOR_SCENE
+		_:
+			return ENEMY_DARK_KNIGHT_SHIELD_SCENE
 
 func _spawn_room_controller_and_barriers(r: Dictionary, group_name: StringName, room_idx: int) -> void:
 	if not _triggers_root or not _barriers_root:

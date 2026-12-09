@@ -379,8 +379,8 @@ func _break_prop() -> void:
 	for p in players:
 		if p is Player and p.hearts < p.max_hearts and randf() < 0.22:
 			var heart := HEART_SCENE.instantiate() as HeartPickup
-			get_parent().add_child(heart)
-			heart.global_position = global_position
+			get_parent().call_deferred("add_child", heart)
+			heart.set_deferred("global_position", global_position)
 			break
 
 	var tw := create_tween()

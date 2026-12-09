@@ -145,6 +145,8 @@ signal health_changed(enemy: Enemy, current_hp: int, max_hp: int)
 		update_visual()
 
 @export var is_boss: bool = false
+@export var use_scene_sprite_frames: bool = false
+@export var custom_display_name: String = ""
 @export var max_health: int = 100
 @export var move_speed: float = 115.0
 @export var acceleration: float = 900.0
@@ -312,21 +314,28 @@ func _apply_type_stats() -> void:
 	max_health = roundi(max_health * health_multiplier)
 	move_speed *= speed_multiplier
 
-	if is_boss:
-		base_scale = 5.0 if enemy_type == Type.EYEBAT else 4.4
-		if label:
-			label.position.y = -146.0 if enemy_type == Type.EYEBAT else -118.0
+	if use_scene_sprite_frames:
+		_base_tint = Color.WHITE
+		if is_boss and label:
 			label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
-		if hp_bar:
-			hp_bar.offset_left = -46.0 if enemy_type == Type.EYEBAT else -42.0
-			hp_bar.offset_right = 46.0 if enemy_type == Type.EYEBAT else 42.0
-			hp_bar.offset_top = -126.0 if enemy_type == Type.EYEBAT else -99.0
-			hp_bar.offset_bottom = -116.0 if enemy_type == Type.EYEBAT else -89.0
+		if sprite:
+			sprite.modulate = _base_tint
+	else:
+		if is_boss:
+			base_scale = 5.0 if enemy_type == Type.EYEBAT else 4.4
+			if label:
+				label.position.y = -146.0 if enemy_type == Type.EYEBAT else -118.0
+				label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
+			if hp_bar:
+				hp_bar.offset_left = -46.0 if enemy_type == Type.EYEBAT else -42.0
+				hp_bar.offset_right = 46.0 if enemy_type == Type.EYEBAT else 42.0
+				hp_bar.offset_top = -126.0 if enemy_type == Type.EYEBAT else -99.0
+				hp_bar.offset_bottom = -116.0 if enemy_type == Type.EYEBAT else -89.0
 
-	if sprite:
-		sprite.scale = Vector2(base_scale, base_scale)
-		sprite.position = Vector2(0, y_offset_factor * base_scale)
-		sprite.modulate = _base_tint
+		if sprite:
+			sprite.scale = Vector2(base_scale, base_scale)
+			sprite.position = Vector2(0, y_offset_factor * base_scale)
+			sprite.modulate = _base_tint
 
 func update_visual() -> void:
 	if not sprite:
@@ -335,7 +344,8 @@ func update_visual() -> void:
 		label = get_node_or_null("Label")
 
 	if sprite:
-		sprite.sprite_frames = _get_species_frames(_get_species_key())
+		if not use_scene_sprite_frames:
+			sprite.sprite_frames = _get_species_frames(_get_species_key())
 		sprite.play("idle")
 
 	update_label()
@@ -348,7 +358,8 @@ func update_label() -> void:
 	var type_idx := clampi(int(enemy_type), 0, ENEMY_NAMES.size() - 1)
 	if label:
 		var prefix := "BOSS: " if is_boss else ""
-		label.text = "%s%s" % [prefix, ENEMY_NAMES[type_idx]]
+		var display_name: String = custom_display_name if not custom_display_name.is_empty() else ENEMY_NAMES[type_idx]
+		label.text = "%s%s" % [prefix, display_name]
 	if hp_bar:
 		hp_bar.max_value = max_health
 		hp_bar.value = health
@@ -537,9 +548,7 @@ func _process_combat_ai(delta: float) -> void:
 		_spawn_attack_vfx()
 		if sprite:
 			sprite.flip_h = (_strike_dir.x < 0)
-			var anim_to_play := _attack_anim_name
-			if is_boss:
-				anim_to_play = &"attack01" if randf() < 0.5 else &"attack02"
+			var anim_to_play := _pick_attack_animation()
 			sprite.play(anim_to_play)
 		return
 
@@ -555,6 +564,18 @@ func _process_combat_ai(delta: float) -> void:
 		velocity = velocity.move_toward(strafe_dir * (move_speed * 0.55), acceleration * delta)
 		if sprite and abs(dir_to_target.x) > 0.05:
 			sprite.flip_h = (dir_to_target.x < 0)
+
+func _pick_attack_animation() -> StringName:
+	if sprite and sprite.sprite_frames:
+		var custom_attacks: Array[StringName] = []
+		for anim_name in [&"attack_1", &"attack_2", &"attack_3", &"attack_4", &"attack_5"]:
+			if sprite.sprite_frames.has_animation(anim_name):
+				custom_attacks.append(anim_name)
+		if not custom_attacks.is_empty():
+			return custom_attacks[randi() % custom_attacks.size()]
+	if is_boss:
+		return &"attack01" if randf() < 0.5 else &"attack02"
+	return _attack_anim_name
 
 func _is_charger() -> bool:
 	return is_boss or enemy_type == Type.BARBARIAN or enemy_type == Type.YELLOW_FIGHTER or enemy_type == Type.EYEBAT

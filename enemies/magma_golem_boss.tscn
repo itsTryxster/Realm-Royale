@@ -1,0 +1,384 @@
+[gd_scene load_steps=43 format=3]
+
+[ext_resource type="Script" path="res://enemy.gd" id="1_enemy_script"]
+[ext_resource type="Texture2D" path="res://assets/enemies_clean/enemies_level_5_6/magma_golem_pixel_art_sprite_sheet_level_5_boss_enemy.png" id="2_sheet"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_enemy"]
+radius = 16.0
+height = 38.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.07, 0.08, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.32, 0.42, 0.95)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.88, 0.22, 0.22, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(117, 27, 150, 131)
+margin = Rect2(86, 23, 158, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(370, 27, 152, 131)
+margin = Rect2(89, 23, 156, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(634, 28, 143, 130)
+margin = Rect2(93, 24, 165, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(878, 27, 148, 131)
+margin = Rect2(92, 23, 160, 29)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(45, 181, 139, 127)
+margin = Rect2(90, 27, 169, 33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(245, 184, 140, 128)
+margin = Rect2(93, 26, 168, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(440, 187, 141, 124)
+margin = Rect2(87, 30, 167, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(622, 189, 133, 122)
+margin = Rect2(88, 32, 175, 38)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(818, 194, 142, 116)
+margin = Rect2(84, 38, 166, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1022, 188, 144, 122)
+margin = Rect2(90, 32, 164, 38)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(51, 339, 154, 144)
+margin = Rect2(74, 10, 154, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(306, 346, 150, 139)
+margin = Rect2(79, 15, 158, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(518, 376, 94, 114)
+margin = Rect2(102, 40, 214, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(612, 376, 204, 115)
+margin = Rect2(49, 39, 104, 45)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(816, 375, 145, 116)
+margin = Rect2(91, 38, 163, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1015, 359, 157, 129)
+margin = Rect2(83, 25, 151, 31)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(48, 524, 164, 130)
+margin = Rect2(81, 24, 144, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(304, 528, 154, 125)
+margin = Rect2(90, 29, 154, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(494, 520, 238, 134)
+margin = Rect2(36, 20, 70, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(752, 524, 244, 130)
+margin = Rect2(38, 24, 64, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1030, 524, 143, 129)
+margin = Rect2(88, 25, 165, 31)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_3_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(42, 690, 166, 135)
+margin = Rect2(69, 19, 142, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_3_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(276, 690, 212, 136)
+margin = Rect2(31, 18, 96, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_3_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(507, 723, 105, 103)
+margin = Rect2(88, 51, 203, 57)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_3_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(612, 691, 204, 135)
+margin = Rect2(66, 19, 104, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_3_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(816, 690, 174, 136)
+margin = Rect2(69, 18, 134, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_3_5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1028, 687, 154, 139)
+margin = Rect2(83, 15, 154, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(39, 865, 186, 140)
+margin = Rect2(66, 14, 122, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(290, 863, 195, 143)
+margin = Rect2(77, 11, 113, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(554, 862, 164, 142)
+margin = Rect2(76, 12, 144, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1030, 874, 141, 132)
+margin = Rect2(86, 22, 167, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(39, 1075, 184, 140)
+margin = Rect2(64, 14, 124, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(263, 1095, 229, 123)
+margin = Rect2(44, 31, 79, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(518, 1127, 209, 91)
+margin = Rect2(51, 63, 99, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(758, 1152, 208, 68)
+margin = Rect2(51, 86, 100, 92)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(993, 1158, 194, 61)
+margin = Rect2(58, 93, 114, 99)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_5")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 11.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_5")
+}],
+"loop": false,
+"name": &"attack_1",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_4")
+}],
+"loop": false,
+"name": &"attack_2",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_3_5")
+}],
+"loop": false,
+"name": &"attack_3",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_3")
+}],
+"loop": false,
+"name": &"hurt",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_4")
+}],
+"loop": false,
+"name": &"death",
+"speed": 10.0}]
+
+[node name="Enemy" type="CharacterBody2D" groups=["enemy"]]
+motion_mode = 1
+script = ExtResource("1_enemy_script")
+enemy_type = 4
+is_boss = true
+use_scene_sprite_frames = true
+custom_display_name = "Magma Golem"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -50.8)
+scale = Vector2(0.74, 0.74)
+sprite_frames = SubResource("SpriteFrames_enemy")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_enemy")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -80.0
+offset_top = -131.0
+offset_right = 80.0
+offset_bottom = -114.0
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 0.95)
+theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.09, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 11
+text = "BOSS: Magma Golem"
+horizontal_alignment = 1
+
+[node name="HPBar" type="ProgressBar" parent="."]
+offset_left = -42.0
+offset_top = -113.0
+offset_right = 42.0
+offset_bottom = -103.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false

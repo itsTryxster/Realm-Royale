@@ -13,10 +13,10 @@ const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975]
 const BOSS_NAMES_BY_LEVEL := [
 	"ARCHDEMON BOSS",
 	"WARDEN ARCHDEMON",
-	"CRIMSON EYEBAT BOSS",
-	"ABYSSAL EYEBAT BOSS",
-	"CRYPT EXECUTIONER",
-	"ABYSSAL WARLOCK",
+	"DEMONIC REAPER",
+	"ABYSSAL DEMONESS",
+	"MAGMA GOLEM",
+	"DEMONIC KNIGHT",
 ]
 const LEVEL1_CLEAR_CUTSCENE_SCENE := preload("res://level1_clear_cutscene.tscn")
 const BOSS_INTRO_CUTSCENE_SCENE := preload("res://boss_intro_cutscene.tscn")
@@ -292,7 +292,7 @@ func on_room_entered(room_data: Dictionary) -> void:
 			var boss_health: int = BOSS_HEALTH_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_HEALTH_BY_LEVEL.size() - 1)]
 			boss_bar.max_value = boss_health
 			boss_bar.value = boss_health
-		if not _boss_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
+		if _current_level == 1 and not _boss_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
 			_boss_intro_played = true
 			_fade_out_all_bgm()
 			get_tree().paused = true
