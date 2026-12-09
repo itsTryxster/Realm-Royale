@@ -22,7 +22,7 @@ var _sprites: Array[AnimatedSprite2D] = []
 var _is_locked: bool = false
 
 func _ready() -> void:
-	z_index = 1
+	z_index = 0
 	_collision_shape = CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	if orientation == "vertical":
@@ -36,19 +36,19 @@ func _ready() -> void:
 	var anim_name: StringName = &"door" if door_style == "wood" else &"bars"
 
 	if is_north_door and orientation == "horizontal" and level_theme == 2:
-		# Creepy Crypt 48x48 skull-keystone doorway fits 192px (3 tiles) natively at 4x scale
+		# Creepy Crypt 48x48 skull-keystone doorway fits 3-tile Crypt wall (iy0-3..iy0-1) flush at y=-64
 		var frames := _get_barrier_frames(level_theme, door_style)
 		var sp := AnimatedSprite2D.new()
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sp.sprite_frames = frames
 		sp.animation = anim_name
 		sp.frame = frames.get_frame_count(anim_name) - 1 if always_show_frame else 0
-		sp.position = Vector2(0.0, -32.0)
+		sp.position = Vector2(0.0, -64.0)
 		sp.scale = Vector2(4.0, 4.0)
 		add_child(sp)
 		_sprites.append(sp)
 	elif is_north_door and orientation == "horizontal" and level_theme == 1 and door_style == "wood":
-		# Fire Zone 48x48 golden double door fits 192px natively at 4x scale
+		# Fire Zone 48x32 golden double door fits 2-tile Fire Zone wall (iy0-2..iy0-1) flush at y=-32
 		var frames := _get_barrier_frames(level_theme, door_style)
 		var sp := AnimatedSprite2D.new()
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -60,7 +60,7 @@ func _ready() -> void:
 		add_child(sp)
 		_sprites.append(sp)
 	elif is_north_door and orientation == "horizontal" and level_theme == 0 and door_style == "wood":
-		# Classic Craftpix arched wooden double doors centered in the 3-tile doorway with flanking stone jambs
+		# Classic Craftpix arched wooden double doors centered in the 3-tile doorway flush with iy0-2..iy0-1
 		var frames := _get_barrier_frames(level_theme, door_style)
 		for side in [-1.0, 1.0]:
 			var jamb := Sprite2D.new()
@@ -69,7 +69,7 @@ func _ready() -> void:
 			jat.atlas = DOORS_SHEET
 			jat.region = Rect2(0, 96, 8, 32)
 			jamb.texture = jat
-			jamb.position = Vector2(side * 80.0, -16.0)
+			jamb.position = Vector2(side * 80.0, -32.0)
 			jamb.scale = Vector2(4.0, 4.0)
 			add_child(jamb)
 		var sp := AnimatedSprite2D.new()
@@ -77,7 +77,7 @@ func _ready() -> void:
 		sp.sprite_frames = frames
 		sp.animation = anim_name
 		sp.frame = frames.get_frame_count(anim_name) - 1 if always_show_frame else 0
-		sp.position = Vector2(0.0, -16.0)
+		sp.position = Vector2(0.0, -32.0)
 		sp.scale = Vector2(4.0, 4.0)
 		add_child(sp)
 		_sprites.append(sp)
@@ -144,11 +144,11 @@ static func _get_barrier_frames(theme: int, style: String) -> SpriteFrames:
 			at.region = Rect2(i * 48, y_off, 48, 48)
 			sf.add_frame(anim_name, at)
 	elif theme == 1 and style == "wood":
-		# Fire Zone Golden Double Doors (closed -> ajar)
+		# Fire Zone Golden Double Doors (closed -> ajar, 48x32)
 		for x_off in [0, 48]:
 			var at := AtlasTexture.new()
 			at.atlas = FIRE_ZONE_TEX
-			at.region = Rect2(x_off, 80, 48, 48)
+			at.region = Rect2(x_off, 80, 48, 32)
 			sf.add_frame(anim_name, at)
 	elif theme == 1:
 		# Fire Zone iron fence bars (retreating/opening)
