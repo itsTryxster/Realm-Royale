@@ -5,9 +5,12 @@ signal start_game_requested
 signal restart_requested
 signal next_level_requested
 signal debug_level_requested(level: int)
+signal boss_reward_claimed(ability_id: String)
+signal element_selected(element_id: String)
 
 const HEART_FULL := preload("res://assets/ui/heart_full.png")
 const HEART_EMPTY := preload("res://assets/ui/heart_empty.png")
+const FULL_SWORDS_TEX := preload("res://sprites/weapons/full_swords.png")
 const MAX_LEVEL := 6
 const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975]
 const BOSS_NAMES_BY_LEVEL := [
@@ -55,6 +58,9 @@ const ACTION_LABELS := [
 ]
 
 @onready var hearts_row: HBoxContainer = $HeartBarPanel/HeartsRow
+@onready var shield_panel: PanelContainer = $ShieldPanel
+@onready var shield_label: Label = $ShieldPanel/VBox/ShieldLabel
+@onready var shield_bar: ProgressBar = $ShieldPanel/VBox/ShieldBar
 @onready var status_panel: PanelContainer = $StatusPanel
 @onready var room_name_label: Label = $StatusPanel/VBox/RoomNameLabel
 @onready var progress_label: Label = $StatusPanel/VBox/ProgressLabel
@@ -102,6 +108,16 @@ const ACTION_LABELS := [
 @onready var play_again_button: Button = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/ButtonsRow/PlayAgainButton
 @onready var win_menu_button: Button = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/ButtonsRow/MenuButton
 
+@onready var boss_reward_overlay: ColorRect = $BossRewardOverlay
+@onready var reward_ability_title: Label = $BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox/AbilityTitleLabel
+@onready var reward_sword_icon: TextureRect = $BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox/SwordPreviewRow/SwordIconRect
+@onready var reward_description: Label = $BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox/DescriptionLabel
+@onready var reward_claim_button: Button = $BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox/ClaimButton
+
+@onready var element_select_overlay: ColorRect = $ElementSelectOverlay
+@onready var element_select_header: Label = $ElementSelectOverlay/CenterBox/SelectCard/MarginContainer/VBox/HeaderLabel
+@onready var element_cards_row: HBoxContainer = $ElementSelectOverlay/CenterBox/SelectCard/MarginContainer/VBox/ElementCardsRow
+
 @onready var normal_bgm_player: AudioStreamPlayer = $NormalBGMPlayer
 @onready var boss_bgm_player: AudioStreamPlayer = $BossBGMPlayer
 
@@ -122,6 +138,10 @@ var _bgm_tween: Tween = null
 var _level1_clear_cutscene: Control = null
 var _boss_intro_cutscene: Control = null
 var _boss_intro_played: bool = false
+var _boss_reward_active: bool = false
+var _pending_boss_chest: bool = false
+var _element_select_active: bool = false
+var _pending_reward_ability: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -130,6 +150,12 @@ func _ready() -> void:
 		game_over_overlay.visible = false
 	if win_overlay:
 		win_overlay.visible = false
+	if boss_reward_overlay:
+		boss_reward_overlay.visible = false
+	if element_select_overlay:
+		element_select_overlay.visible = false
+	if shield_panel:
+		shield_panel.visible = false
 	if pause_overlay:
 		pause_overlay.visible = false
 	if pause_settings_panel:
@@ -186,6 +212,8 @@ func _ready() -> void:
 		next_level_button.pressed.connect(_on_next_level_pressed)
 	if win_menu_button:
 		win_menu_button.pressed.connect(_on_open_menu_pressed)
+	if reward_claim_button:
+		reward_claim_button.pressed.connect(_on_boss_reward_claim_pressed)
 
 	_level1_clear_cutscene = LEVEL1_CLEAR_CUTSCENE_SCENE.instantiate()
 	if _level1_clear_cutscene:
@@ -236,7 +264,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			debug_level_requested.emit(debug_level)
 			return
 
-	if _in_menu or _game_ended or (_boss_intro_cutscene and _boss_intro_cutscene.visible):
+	if _in_menu or _game_ended or _boss_reward_active or _element_select_active or (_boss_intro_cutscene and _boss_intro_cutscene.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
@@ -253,12 +281,21 @@ func bind_player(player: Player) -> void:
 		return
 	if not player.health_changed.is_connected(_on_player_health_changed):
 		player.health_changed.connect(_on_player_health_changed)
+	if not player.shield_changed.is_connected(_on_player_shield_changed):
+		player.shield_changed.connect(_on_player_shield_changed)
 	if not player.died.is_connected(_on_player_died):
 		player.died.connect(_on_player_died)
 	_on_player_health_changed(player.hearts, player.max_hearts)
+	_on_player_shield_changed(player.shield, player.max_shield)
 
 func set_dungeon_info(info: Dictionary) -> void:
 	_game_ended = false
+	_boss_reward_active = false
+	_pending_boss_chest = false
+	_element_select_active = false
+	_pending_reward_ability = ""
+	if element_select_overlay:
+		element_select_overlay.visible = false
 	_current_level = int(info.get("level", 1))
 	_boss_intro_played = false
 	_play_normal_bgm_immediate()
@@ -333,14 +370,14 @@ func on_enemy_health_changed(enemy: Enemy, cur_hp: int, max_hp: int) -> void:
 func on_enemy_defeated(_enemy: Enemy) -> void:
 	if _game_ended:
 		return
-	var remaining := 0
-	for node in get_tree().get_nodes_in_group("enemy"):
-		if node is Enemy and is_instance_valid(node) and not node.is_dead:
-			remaining += 1
-	_enemies_remaining = remaining
+	_enemies_remaining = maxi(0, _enemies_remaining - 1)
 	_refresh_progress_label()
 
-	if remaining <= 0:
+	if _enemies_remaining <= 0:
+		if _boss_reward_active or _pending_boss_chest:
+			if _pending_boss_chest and not _boss_reward_active:
+				show_banner("OPEN THE BOSS REWARD CHEST!", Color(0.95, 0.82, 0.35))
+			return
 		_game_ended = true
 		_fade_out_all_bgm()
 		if boss_panel:
@@ -350,6 +387,235 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 			_level1_clear_cutscene.start_cutscene()
 		else:
 			_show_win_overlay()
+
+func get_enemies_remaining() -> int:
+	return _enemies_remaining
+
+func set_pending_boss_chest(pending: bool) -> void:
+	_pending_boss_chest = pending
+
+func show_boss_reward_overlay(ability_id: String, level: int) -> void:
+	_pending_reward_ability = ability_id
+	_boss_reward_active = true
+	_fade_out_all_bgm()
+	if boss_panel:
+		boss_panel.visible = false
+
+	var title_text := ""
+	var title_color := Color.WHITE
+	var desc_text := ""
+	var btn_text := "Claim & Equip"
+	var sword_region := Rect2(64, 16, 16, 16)
+	var sword_tint := Color.WHITE
+
+	match ability_id:
+		"water":
+			title_text = "WATER SWORD ABILITY"
+			title_color = Color(0.35, 0.8, 1.0, 1.0)
+			desc_text = "Tide-forged blade: No knockback; every 3rd-slash wave chills enemies, slowing them by 50% for 2.5s (0 wave damage)."
+			sword_region = Rect2(64, 112, 16, 16)
+			sword_tint = Color(0.85, 0.96, 1.0, 1.0)
+		"fire":
+			title_text = "FIRE SWORD ABILITY"
+			title_color = Color(1.0, 0.45, 0.2, 1.0)
+			desc_text = "Blazing greatsword: Enlarged blade & hitbox, igniting enemies with Burn damage over time."
+			sword_region = Rect2(64, 96, 16, 16)
+			sword_tint = Color(1.0, 0.78, 0.62, 1.0)
+		"earth":
+			title_text = "EARTH SWORD ABILITY"
+			title_color = Color(0.85, 0.72, 0.35, 1.0)
+			desc_text = "Stoneward greatsword: Enlarged blade & hitbox, restores HP on enemy hits, and grants +2 Max Hearts while equipped."
+			sword_region = Rect2(64, 16, 16, 16)
+			sword_tint = Color(0.85, 0.72, 0.35, 1.0)
+			btn_text = "Equip Earth Sword" if level >= MAX_LEVEL else "Claim & Equip"
+
+	if reward_ability_title:
+		reward_ability_title.text = title_text
+		reward_ability_title.add_theme_color_override("font_color", title_color)
+	if reward_description:
+		reward_description.text = desc_text
+	if reward_claim_button:
+		reward_claim_button.text = btn_text
+	if reward_sword_icon:
+		var atlas := AtlasTexture.new()
+		atlas.atlas = FULL_SWORDS_TEX
+		atlas.region = sword_region
+		reward_sword_icon.texture = atlas
+		reward_sword_icon.modulate = sword_tint
+
+	if boss_reward_overlay:
+		boss_reward_overlay.visible = true
+	if has_node("/root/SFX"):
+		get_node("/root/SFX").play("stage_clear")
+	get_tree().paused = true
+	if reward_claim_button:
+		reward_claim_button.grab_focus()
+
+func _on_boss_reward_claim_pressed() -> void:
+	if not _boss_reward_active:
+		return
+	var claimed_id := _pending_reward_ability
+	_pending_reward_ability = ""
+	_boss_reward_active = false
+	if boss_reward_overlay:
+		boss_reward_overlay.visible = false
+	SFX.play("ui_countdown_go")
+	get_tree().paused = false
+	boss_reward_claimed.emit(claimed_id)
+
+func complete_level_after_boss_reward() -> void:
+	if _game_ended:
+		return
+	_game_ended = true
+	_fade_out_all_bgm()
+	if boss_panel:
+		boss_panel.visible = false
+	_show_win_overlay()
+
+func complete_final_level_victory() -> void:
+	complete_level_after_boss_reward()
+
+func resume_bgm_after_reward() -> void:
+	_play_normal_bgm_immediate()
+
+func show_element_select_overlay(unlocked_elements: Array[String], current_active: String, level: int) -> void:
+	if not element_select_overlay or not element_cards_row:
+		return
+
+	var elemental_choices: Array[String] = []
+	for elem_id in unlocked_elements:
+		if elem_id == "water" or elem_id == "fire" or elem_id == "earth":
+			elemental_choices.append(elem_id)
+	if elemental_choices.size() < 2:
+		return
+
+	_element_select_active = true
+	if element_select_header:
+		element_select_header.text = "STAGE %d • PREPARE FOR BATTLE" % level
+	for child in element_cards_row.get_children():
+		child.queue_free()
+
+	var element_meta := {
+		"water": {
+			"title": "Water Sword",
+			"traits": "• 3rd Slash: Ice Wave\n• Slows enemies (No knockback)",
+			"color": Color(0.35, 0.8, 1.0),
+			"region": Rect2(64, 112, 16, 16),
+			"tint": Color(0.85, 0.96, 1.0),
+		},
+		"fire": {
+			"title": "Fire Sword",
+			"traits": "• Giant Blade\n• Burns enemies over time",
+			"color": Color(1.0, 0.45, 0.2),
+			"region": Rect2(64, 96, 16, 16),
+			"tint": Color(1.0, 0.78, 0.62),
+		},
+		"earth": {
+			"title": "Earth Sword",
+			"traits": "• Giant Blade\n• Heal on hit + Extra Max HP",
+			"color": Color(0.85, 0.72, 0.35),
+			"region": Rect2(64, 16, 16, 16),
+			"tint": Color(0.85, 0.72, 0.35),
+		},
+	}
+
+	var focus_btn: Button = null
+	for elem_id in elemental_choices:
+		var meta: Dictionary = element_meta[elem_id]
+		var elem_col: Color = meta["color"]
+
+		var card_btn := Button.new()
+		card_btn.process_mode = Node.PROCESS_MODE_ALWAYS
+		card_btn.custom_minimum_size = Vector2(182, 186)
+
+		var style_normal := StyleBoxFlat.new()
+		style_normal.bg_color = Color(0.06, 0.07, 0.11, 0.90)
+		style_normal.set_border_width_all(2)
+		style_normal.border_color = Color(elem_col.r * 0.65, elem_col.g * 0.65, elem_col.b * 0.65, 0.72)
+		style_normal.set_corner_radius_all(8)
+
+		var style_hover := StyleBoxFlat.new()
+		style_hover.bg_color = Color(0.11, 0.13, 0.20, 0.96)
+		style_hover.set_border_width_all(2)
+		style_hover.border_color = elem_col
+		style_hover.set_corner_radius_all(8)
+
+		var style_pressed := StyleBoxFlat.new()
+		style_pressed.bg_color = Color(0.04, 0.05, 0.08, 0.98)
+		style_pressed.set_border_width_all(2)
+		style_pressed.border_color = elem_col
+		style_pressed.set_corner_radius_all(8)
+
+		card_btn.add_theme_stylebox_override("normal", style_normal)
+		card_btn.add_theme_stylebox_override("hover", style_hover)
+		card_btn.add_theme_stylebox_override("focus", style_hover)
+		card_btn.add_theme_stylebox_override("pressed", style_pressed)
+
+		var margin := MarginContainer.new()
+		margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		margin.add_theme_constant_override("margin_left", 12)
+		margin.add_theme_constant_override("margin_top", 14)
+		margin.add_theme_constant_override("margin_right", 12)
+		margin.add_theme_constant_override("margin_bottom", 14)
+		card_btn.add_child(margin)
+
+		var vbox := VBoxContainer.new()
+		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_theme_constant_override("separation", 8)
+		margin.add_child(vbox)
+
+		var icon_rect := TextureRect.new()
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon_rect.custom_minimum_size = Vector2(54, 54)
+		icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var atlas := AtlasTexture.new()
+		atlas.atlas = FULL_SWORDS_TEX
+		atlas.region = meta["region"]
+		icon_rect.texture = atlas
+		icon_rect.modulate = meta["tint"]
+		vbox.add_child(icon_rect)
+
+		var title_lbl := Label.new()
+		title_lbl.text = meta["title"]
+		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_lbl.add_theme_font_size_override("font_size", 16)
+		title_lbl.add_theme_color_override("font_color", elem_col)
+		vbox.add_child(title_lbl)
+
+		var traits_lbl := Label.new()
+		traits_lbl.text = meta["traits"]
+		traits_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		traits_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		traits_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		traits_lbl.add_theme_font_size_override("font_size", 12)
+		traits_lbl.add_theme_color_override("font_color", Color(0.84, 0.86, 0.92, 1.0))
+		vbox.add_child(traits_lbl)
+
+		card_btn.pressed.connect(_on_element_choice_pressed.bind(elem_id))
+		element_cards_row.add_child(card_btn)
+		if elem_id == current_active or focus_btn == null:
+			focus_btn = card_btn
+
+	element_select_overlay.visible = true
+	get_tree().paused = true
+	if focus_btn:
+		focus_btn.grab_focus()
+
+func _on_element_choice_pressed(element_id: String) -> void:
+	if not _element_select_active:
+		return
+	_element_select_active = false
+	if element_select_overlay:
+		element_select_overlay.visible = false
+	SFX.play("ui_countdown_go")
+	get_tree().paused = false
+	element_selected.emit(element_id)
 
 func _on_level1_clear_cutscene_finished() -> void:
 	_show_win_overlay()
@@ -392,14 +658,34 @@ func _refresh_progress_label() -> void:
 	if progress_label:
 		progress_label.text = "Lv %d  •  Cleared: %d / %d  •  Enemies: %d" % [_current_level, _cleared_combat_rooms, _total_combat_rooms, _enemies_remaining]
 
-func _on_player_health_changed(current_hearts: int, _max_hearts: int) -> void:
+func _on_player_health_changed(current_hearts: int, max_hearts: int) -> void:
 	if not hearts_row:
 		return
+	while hearts_row.get_child_count() < max_hearts:
+		var heart_icon := TextureRect.new()
+		heart_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		heart_icon.custom_minimum_size = Vector2(44, 38)
+		heart_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		heart_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		heart_icon.texture = HEART_EMPTY
+		hearts_row.add_child(heart_icon)
+
 	var icons := hearts_row.get_children()
 	for i in range(icons.size()):
 		var tex_rect := icons[i] as TextureRect
 		if tex_rect:
-			tex_rect.texture = HEART_FULL if i < current_hearts else HEART_EMPTY
+			tex_rect.visible = (i < max_hearts)
+			if tex_rect.visible:
+				tex_rect.texture = HEART_FULL if i < current_hearts else HEART_EMPTY
+
+func _on_player_shield_changed(current_shield: int, max_shield: int) -> void:
+	if shield_panel:
+		shield_panel.visible = max_shield > 0
+	if shield_bar:
+		shield_bar.max_value = max(1, max_shield)
+		shield_bar.value = current_shield
+	if shield_label:
+		shield_label.text = "EARTH SHIELD: %d / %d" % [current_shield, max_shield]
 
 func _on_player_died() -> void:
 	if _game_ended:
@@ -486,6 +772,14 @@ func _on_open_menu_pressed() -> void:
 
 func _close_overlays_and_unpause() -> void:
 	_in_menu = false
+	_boss_reward_active = false
+	_pending_boss_chest = false
+	_element_select_active = false
+	_pending_reward_ability = ""
+	if boss_reward_overlay:
+		boss_reward_overlay.visible = false
+	if element_select_overlay:
+		element_select_overlay.visible = false
 	if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"stop_cutscene"):
 		_level1_clear_cutscene.stop_cutscene()
 	if _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"stop_cutscene"):
@@ -502,6 +796,12 @@ func _close_overlays_and_unpause() -> void:
 		game_over_overlay.visible = false
 	if win_overlay:
 		win_overlay.visible = false
+	if boss_reward_overlay:
+		boss_reward_overlay.visible = false
+	if element_select_overlay:
+		element_select_overlay.visible = false
+	if shield_panel:
+		shield_panel.visible = false
 	get_tree().paused = false
 
 func _setup_audio_buses() -> void:

@@ -4,13 +4,17 @@ class_name MainGame
 ## Coordinates the DungeonGenerator, Player, Enemies, and GameHUD.
 
 @onready var generator: DungeonGenerator = $DungeonGenerator
+@onready var props_root: Node2D = $WorldSort/Props
 @onready var enemies_root: Node2D = $WorldSort/Enemies
 @onready var player: Player = $WorldSort/Player
 @onready var hud: GameHUD = $UI
 
 const MAX_LEVEL := 6
+const CHEST_SCENE := preload("res://chest.tscn")
 
 var _current_level: int = 1
+var _reset_progression_next_build: bool = false
+var _pending_boss_chest_count: int = 0
 
 func _ready() -> void:
 	if hud:
@@ -19,15 +23,19 @@ func _ready() -> void:
 		hud.restart_requested.connect(_on_restart_requested)
 		hud.next_level_requested.connect(_on_next_level_requested)
 		hud.debug_level_requested.connect(_on_debug_level_requested)
+		hud.boss_reward_claimed.connect(_on_boss_reward_claimed)
+		hud.element_selected.connect(_on_element_selected)
 	if generator:
 		generator.room_entered.connect(_on_room_entered)
 		generator.room_cleared.connect(_on_room_cleared)
+		generator.room_enemies_spawned.connect(_on_room_enemies_spawned)
 
 	# Build an initial preview dungeon behind the Start Menu
 	_build_run()
 
 func _on_new_run_requested() -> void:
 	_current_level = 1
+	_reset_progression_next_build = true
 	_build_run()
 
 func _on_restart_requested() -> void:
@@ -47,6 +55,7 @@ func _build_run() -> void:
 	if not generator:
 		return
 
+	_pending_boss_chest_count = 0
 	var room_count := 7 + (_current_level - 1) * 2
 	var info := generator.generate_dungeon(room_count, _current_level)
 
@@ -55,17 +64,41 @@ func _build_run() -> void:
 
 func _wire_run_entities(info: Dictionary) -> void:
 	if player:
-		player.reset_for_new_run(info.get("spawn_pos", Vector2(450, 440)))
+		player.reset_for_new_run(info.get("spawn_pos", Vector2(450, 440)), _reset_progression_next_build)
+	_reset_progression_next_build = false
 	if hud:
 		hud.set_dungeon_info(info)
+		if player:
+			var elemental_unlocked: Array[String] = []
+			for elem in player.unlocked_elements:
+				if elem != "normal":
+					elemental_unlocked.append(elem)
+			if elemental_unlocked.size() >= 2:
+				hud.show_element_select_overlay(elemental_unlocked, player.active_element, _current_level)
+			elif elemental_unlocked.size() == 1:
+				player.equip_element(elemental_unlocked[0])
+			else:
+				player.equip_element("normal")
 
 	if enemies_root:
-		for node in enemies_root.get_children():
-			if node is Enemy and not node.is_queued_for_deletion():
-				if not node.defeated.is_connected(_on_enemy_defeated):
-					node.defeated.connect(_on_enemy_defeated)
-				if not node.health_changed.is_connected(_on_enemy_health_changed):
-					node.health_changed.connect(_on_enemy_health_changed)
+		_wire_enemy_list(enemies_root.get_children())
+
+func _on_room_enemies_spawned(enemies: Array[Enemy]) -> void:
+	_wire_enemy_list(enemies)
+
+func _wire_enemy_list(enemies: Array) -> void:
+	for node in enemies:
+		if node is Enemy and is_instance_valid(node) and not node.is_queued_for_deletion():
+			if not node.defeated.is_connected(_on_enemy_defeated):
+				node.defeated.connect(_on_enemy_defeated)
+			if not node.boss_defeated.is_connected(_on_boss_defeated):
+				node.boss_defeated.connect(_on_boss_defeated)
+			if not node.health_changed.is_connected(_on_enemy_health_changed):
+				node.health_changed.connect(_on_enemy_health_changed)
+
+func _on_element_selected(element_id: String) -> void:
+	if player:
+		player.equip_element(element_id)
 
 func _on_room_entered(room_data: Dictionary) -> void:
 	if hud:
@@ -78,6 +111,46 @@ func _on_room_cleared(room_data: Dictionary) -> void:
 func _on_enemy_defeated(enemy: Enemy) -> void:
 	if hud:
 		hud.on_enemy_defeated(enemy)
+
+func _on_boss_defeated(enemy: Enemy) -> void:
+	var ability_id := ""
+	match _current_level:
+		2:
+			ability_id = "water"
+		4:
+			ability_id = "fire"
+		6:
+			ability_id = "earth"
+		_:
+			return
+	if not props_root:
+		return
+	var chest := CHEST_SCENE.instantiate() as DungeonChest
+	chest.boss_reward_ability = ability_id
+	chest.boss_reward_level = _current_level
+	chest.locked = false
+	chest.boss_reward_chest_opened.connect(_on_boss_reward_chest_opened)
+	props_root.call_deferred("add_child", chest)
+	chest.set_deferred("global_position", enemy.global_position)
+	_pending_boss_chest_count += 1
+	if hud:
+		hud.set_pending_boss_chest(true)
+		hud.show_banner("REWARD CHEST SPAWNED!", Color(0.95, 0.82, 0.35))
+
+func _on_boss_reward_chest_opened(_chest: DungeonChest, ability_id: String, reward_level: int) -> void:
+	if hud:
+		hud.show_boss_reward_overlay(ability_id, reward_level)
+
+func _on_boss_reward_claimed(ability_id: String) -> void:
+	_pending_boss_chest_count = maxi(0, _pending_boss_chest_count - 1)
+	if player:
+		player.unlock_elemental_ability(ability_id)
+	if hud:
+		hud.set_pending_boss_chest(_pending_boss_chest_count > 0)
+		if hud.get_enemies_remaining() <= 0 and _pending_boss_chest_count <= 0:
+			hud.complete_level_after_boss_reward()
+		else:
+			hud.resume_bgm_after_reward()
 
 func _on_enemy_health_changed(enemy: Enemy, cur_hp: int, max_hp: int) -> void:
 	if hud:

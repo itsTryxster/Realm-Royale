@@ -12,6 +12,9 @@ var _collected: bool = false
 @onready var sprite: Sprite2D = $Sprite2D
 
 func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 1
+	monitoring = true
 	_base_y = sprite.position.y if sprite else -14.0
 	body_entered.connect(_on_body_entered)
 
@@ -26,7 +29,18 @@ func _process(delta: float) -> void:
 	if sprite:
 		sprite.position.y = _base_y + sin(_time * 4.2) * 3.0
 
+func _physics_process(_delta: float) -> void:
+	if _collected:
+		return
+	for body in get_overlapping_bodies():
+		if body is Player:
+			_try_collect(body)
+			return
+
 func _on_body_entered(body: Node2D) -> void:
+	_try_collect(body)
+
+func _try_collect(body: Node2D) -> void:
 	if _collected or not (body is Player):
 		return
 	var player := body as Player

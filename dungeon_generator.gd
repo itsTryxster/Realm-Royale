@@ -7,6 +7,7 @@ class_name DungeonGenerator
 signal dungeon_generated(info: Dictionary)
 signal room_entered(room_data: Dictionary)
 signal room_cleared(room_data: Dictionary)
+signal room_enemies_spawned(enemies: Array[Enemy])
 
 const TILE_SIZE := 64       # World tile size (16px native * 4x TileMapLayer scale)
 const ATLAS_TILE_SIZE := 16 # Native pixel size in PNG/walls_floor.png
@@ -1481,6 +1482,16 @@ func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 			if _current_level >= 6:
 				spawns.append({"tile": Vector2i(cx + 4, cy), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
 
+	r["enemy_spawns"] = spawns
+	r["enemies_spawned"] = false
+
+func spawn_enemies_for_room(r: Dictionary) -> Array[Enemy]:
+	var spawned: Array[Enemy] = []
+	if r.get("enemies_spawned", false) or not _enemies_root:
+		return spawned
+	r["enemies_spawned"] = true
+	var group_name: StringName = r.get("enemy_group", &"")
+	var spawns: Array = r.get("enemy_spawns", [])
 	for s in spawns:
 		var scene := _get_enemy_scene_for_spawn(_current_level, s["type"], s["boss"])
 		var enemy := scene.instantiate() as Enemy
@@ -1488,8 +1499,13 @@ func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 		enemy.is_boss = s["boss"]
 		enemy.stage_level = _current_level
 		enemy.position = _tile_to_world(s["tile"])
-		enemy.add_to_group(group_name)
+		if group_name != &"":
+			enemy.add_to_group(group_name)
 		_enemies_root.add_child(enemy)
+		spawned.append(enemy)
+	if not spawned.is_empty():
+		room_enemies_spawned.emit(spawned)
+	return spawned
 
 func _get_enemy_scene_for_spawn(level: int, etype: Enemy.Type, is_boss_unit: bool) -> PackedScene:
 	if level <= 2:
@@ -1546,6 +1562,7 @@ func _spawn_room_controller_and_barriers(r: Dictionary, group_name: StringName, 
 	trigger.enemy_group = group_name
 	trigger.barriers_node = barriers_holder.get_path()
 	trigger.room_data = r
+	trigger.generator = self
 	trigger.position = r["center_world"]
 
 	var col := CollisionShape2D.new()
@@ -1582,9 +1599,10 @@ func _add_barrier(parent: Node2D, bname: String, pos: Vector2, orient: String, s
 	parent.add_child(b)
 
 func _count_all_enemies() -> int:
-	if not _enemies_root:
-		return 0
-	return _enemies_root.get_child_count()
+	var total := 0
+	for g in rooms.keys():
+		total += rooms[g].get("enemy_spawns", []).size()
+	return total
 
 func _get_room_display_names(level: int) -> Dictionary:
 	match level:

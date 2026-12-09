@@ -6,16 +6,22 @@ class_name DungeonChest
 
 const CHEST_SHEET := preload("res://PNG/doors_lever_chest_animation.png")
 const CRYPT_CHEST_SHEET := preload("res://assets/dungeon/level5to6/Spritesheets/Chest-Sheet.png")
+const BOSS_CHEST_CLOSED_TEX := preload("res://assets/dungeon/props/chest_closed.png")
+const BOSS_CHEST_OPEN_TEX := preload("res://assets/dungeon/props/chest_open.png")
 const HEART_SCENE := preload("res://heart_pickup.tscn")
 
 static var _chest_frames: SpriteFrames = null
 static var _crypt_chest_frames: SpriteFrames = null
+static var _boss_chest_frames: SpriteFrames = null
 
 signal opened(chest: DungeonChest, reward_text: String)
+signal boss_reward_chest_opened(chest: DungeonChest, ability_id: String, reward_level: int)
 
 @export var locked: bool = false
 @export var reward_type: String = "auto"  # "auto", "heart", "damage"
 @export var creepy_crypt_style: bool = false
+@export var boss_reward_ability: String = ""
+@export var boss_reward_level: int = 0
 
 var is_open: bool = false
 var _player_nearby: Player = null
@@ -27,9 +33,16 @@ var _player_nearby: Player = null
 func _ready() -> void:
 	if sprite:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.sprite_frames = _get_crypt_chest_frames() if creepy_crypt_style else _get_chest_frames()
-		if creepy_crypt_style:
-			sprite.scale = Vector2(3.6, 3.6)
+		if boss_reward_ability != "":
+			sprite.sprite_frames = _get_boss_chest_frames()
+			sprite.position = Vector2(0, -24)
+			sprite.scale = Vector2(0.2, 0.2)
+			var pop_tw := create_tween()
+			pop_tw.tween_property(sprite, "scale", Vector2(1.15, 1.15), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			sprite.sprite_frames = _get_crypt_chest_frames() if creepy_crypt_style else _get_chest_frames()
+			if creepy_crypt_style:
+				sprite.scale = Vector2(3.6, 3.6)
 		sprite.animation = &"open"
 		sprite.frame = 0
 	if prompt_label:
@@ -69,15 +82,39 @@ static func _get_crypt_chest_frames() -> SpriteFrames:
 	_crypt_chest_frames = sf
 	return sf
 
+static func _get_boss_chest_frames() -> SpriteFrames:
+	if _boss_chest_frames != null:
+		return _boss_chest_frames
+	var sf := SpriteFrames.new()
+	sf.add_animation(&"open")
+	sf.set_animation_loop(&"open", false)
+	sf.set_animation_speed(&"open", 8.0)
+	sf.add_frame(&"open", BOSS_CHEST_CLOSED_TEX)
+	sf.add_frame(&"open", BOSS_CHEST_OPEN_TEX)
+	_boss_chest_frames = sf
+	return sf
+
 func set_locked(value: bool) -> void:
 	locked = value
 	_refresh_visual()
 
+func _get_prompt_text() -> String:
+	if locked:
+		return "Locked (Clear Room)"
+	if boss_reward_ability != "":
+		return "[E] Claim %s Sword" % boss_reward_ability.capitalize()
+	return "[E] Open Chest"
+
 func _refresh_visual() -> void:
 	if sprite and not is_open:
-		sprite.modulate = Color(0.65, 0.65, 0.78, 1.0) if locked else Color.WHITE
+		if locked:
+			sprite.modulate = Color(0.65, 0.65, 0.78, 1.0)
+		elif boss_reward_ability != "":
+			sprite.modulate = Color(1.12, 1.04, 0.88, 1.0)
+		else:
+			sprite.modulate = Color.WHITE
 	if prompt_label and _player_nearby and not is_open:
-		prompt_label.text = "Locked (Clear Room)" if locked else "[E] Open Chest"
+		prompt_label.text = _get_prompt_text()
 		prompt_label.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,7 +128,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_player_nearby = body as Player
 	if not is_open and prompt_label:
-		prompt_label.text = "Locked (Clear Room)" if locked else "[E] Open Chest"
+		prompt_label.text = _get_prompt_text()
 		prompt_label.visible = true
 
 func _on_body_exited(body: Node2D) -> void:
@@ -108,13 +145,18 @@ func open_chest(opener: Player) -> void:
 	if sprite:
 		sprite.modulate = Color.WHITE
 		sprite.play(&"open")
-		var base_sc := Vector2(3.6, 3.6) if creepy_crypt_style else Vector2(2.5, 2.5)
+		var base_sc := Vector2(1.15, 1.15) if boss_reward_ability != "" else (Vector2(3.6, 3.6) if creepy_crypt_style else Vector2(2.5, 2.5))
 		var tw := create_tween()
 		tw.tween_property(sprite, "scale", Vector2(base_sc.x * 1.08, base_sc.y * 0.88), 0.08)
 		tw.tween_property(sprite, "scale", base_sc, 0.14).set_trans(Tween.TRANS_BACK)
 
 	if prompt_label:
 		prompt_label.visible = false
+
+	if boss_reward_ability != "":
+		boss_reward_chest_opened.emit(self, boss_reward_ability, boss_reward_level)
+		opened.emit(self, "%s Sword!" % boss_reward_ability.capitalize())
+		return
 
 	var chosen := reward_type
 	if chosen == "auto":
@@ -123,8 +165,11 @@ func open_chest(opener: Player) -> void:
 	var reward_msg := ""
 	if chosen == "heart":
 		var heart := HEART_SCENE.instantiate() as HeartPickup
+		var drop_pos := _find_clear_drop_position(opener)
 		get_parent().add_child(heart)
-		heart.global_position = global_position + Vector2(0, 34)
+		heart.global_position = global_position + Vector2(0, -8)
+		var drop_tw := heart.create_tween()
+		drop_tw.tween_property(heart, "global_position", drop_pos, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		reward_msg = "Chest: Heart Restored!"
 	else:
 		opener.attack_damage += 5
@@ -132,6 +177,43 @@ func open_chest(opener: Player) -> void:
 
 	_show_floating_text(reward_msg)
 	opened.emit(self, reward_msg)
+
+func _find_clear_drop_position(opener: Player) -> Vector2:
+	var space := get_world_2d().direct_space_state
+	var fallback := opener.global_position if is_instance_valid(opener) else global_position + Vector2(0, -48)
+	if not space:
+		return fallback
+
+	var exclude: Array[RID] = [get_rid()]
+	if is_instance_valid(opener):
+		exclude.append(opener.get_rid())
+
+	var origin := global_position + Vector2(0, -14)
+	var offsets := [
+		Vector2(0, 50),
+		Vector2(0, -54),
+		Vector2(54, 0),
+		Vector2(-54, 0),
+		Vector2(44, 42),
+		Vector2(-44, 42),
+		Vector2(44, -44),
+		Vector2(-44, -44),
+		Vector2(0, 74),
+		Vector2(0, -76),
+	]
+	for off in offsets:
+		var cand: Vector2 = global_position + off
+		var test_pt: Vector2 = cand + Vector2(0, -12)
+		var ray := PhysicsRayQueryParameters2D.create(origin, test_pt, 1, exclude)
+		if not space.intersect_ray(ray).is_empty():
+			continue
+		var pt := PhysicsPointQueryParameters2D.new()
+		pt.position = test_pt
+		pt.collision_mask = 1
+		pt.exclude = exclude
+		if space.intersect_point(pt, 1).is_empty():
+			return cand
+	return fallback
 
 func _show_floating_text(msg: String) -> void:
 	var lbl := Label.new()

@@ -10,6 +10,7 @@ signal room_cleared_signal(room_data: Dictionary)
 @export var enemy_group: StringName = &""
 @export var barriers_node: NodePath
 @export var room_data: Dictionary = {}
+var generator: Node = null
 
 var is_active: bool = false
 var is_cleared: bool = false
@@ -29,6 +30,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 	if is_active or is_cleared:
 		return
+
+	if generator and generator.has_method("spawn_enemies_for_room") and not room_data.get("enemies_spawned", false):
+		generator.spawn_enemies_for_room(room_data)
 
 	var enemies := _get_living_enemies()
 	if enemies.is_empty():

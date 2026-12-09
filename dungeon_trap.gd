@@ -43,7 +43,7 @@ func _ready() -> void:
 	col.shape = rect
 	add_child(col)
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_timer -= delta
 	if _timer <= 0.0:
 		match _state:
@@ -65,9 +65,10 @@ func _process(delta: float) -> void:
 
 	if _state == TrapState.ACTIVE:
 		for body in get_overlapping_bodies():
-			if body is Player and not body.is_dead:
-				var push := (body.global_position - global_position).normalized()
-				body.take_player_damage(1, push)
+			if body is Player and not body.is_dead and body.invuln_timer <= 0.0 and body.dash_timer <= 0.0:
+				if global_position.distance_to(body.global_position) <= 40.0:
+					var push := (body.global_position - global_position).normalized()
+					body.take_player_damage(1, push)
 
 static func _get_frames(col_idx: int = 1) -> SpriteFrames:
 	if _cached_frames.has(col_idx):

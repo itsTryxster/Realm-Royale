@@ -45,6 +45,38 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_bg"]
+bg_color = Color(0.08, 0.09, 0.14, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.48, 0.28, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_fill"]
+bg_color = Color(0.85, 0.72, 0.35, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reward_panel"]
+bg_color = Color(0.06, 0.07, 0.11, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.83, 0.64, 0.23, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 12
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 bg_color = Color(0.07, 0.06, 0.09, 0.92)
 border_width_left = 2
@@ -331,6 +363,38 @@ layout_mode = 2
 texture = ExtResource("7_hf")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="ShieldPanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -74.0
+offset_right = 246.0
+offset_bottom = -18.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="UI/ShieldPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ShieldLabel" type="Label" parent="UI/ShieldPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.42, 1)
+theme_override_font_sizes/font_size = 13
+text = "EARTH SHIELD: 40 / 40"
+horizontal_alignment = 1
+
+[node name="ShieldBar" type="ProgressBar" parent="UI/ShieldPanel/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_shield_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_shield_fill")
+max_value = 40.0
+value = 40.0
+show_percentage = false
 
 [node name="StartMenuOverlay" type="ColorRect" parent="UI" unique_id=1099746311]
 visible = false
@@ -851,6 +915,156 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
 text = "Start Menu"
+
+[node name="BossRewardOverlay" type="ColorRect" parent="UI"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.78)
+
+[node name="CenterBox" type="CenterContainer" parent="UI/BossRewardOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RewardCard" type="PanelContainer" parent="UI/BossRewardOverlay/CenterBox"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_reward_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI/BossRewardOverlay/CenterBox/RewardCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "BOSS DEFEATED • ELEMENTAL SWORD UNLOCKED"
+horizontal_alignment = 1
+
+[node name="AbilityTitleLabel" type="Label" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.8, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_colors/font_outline_color = Color(0.06, 0.07, 0.11, 0.95)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 32
+text = "WATER SWORD ABILITY"
+horizontal_alignment = 1
+
+[node name="SwordPreviewRow" type="HBoxContainer" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="SwordIconRect" type="TextureRect" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox/SwordPreviewRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DescriptionLabel" type="Label" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Your sword strikes chill enemies, slowing their movement by 50% for 2.5 seconds."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox"]
+layout_mode = 2
+
+[node name="ClaimButton" type="Button" parent="UI/BossRewardOverlay/CenterBox/RewardCard/MarginContainer/VBox"]
+custom_minimum_size = Vector2(250, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1)
+theme_override_colors/font_hover_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "Claim & Continue"
+
+[node name="ElementSelectOverlay" type="ColorRect" parent="UI"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.8)
+
+[node name="CenterBox" type="CenterContainer" parent="UI/ElementSelectOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SelectCard" type="PanelContainer" parent="UI/ElementSelectOverlay/CenterBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_reward_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI/ElementSelectOverlay/CenterBox/SelectCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="UI/ElementSelectOverlay/CenterBox/SelectCard/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="UI/ElementSelectOverlay/CenterBox/SelectCard/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "STAGE 5 • PREPARE FOR BATTLE"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="UI/ElementSelectOverlay/CenterBox/SelectCard/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_colors/font_outline_color = Color(0.06, 0.07, 0.11, 0.95)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "CHOOSE ELEMENTAL SWORD"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/ElementSelectOverlay/CenterBox/SelectCard/MarginContainer/VBox"]
+layout_mode = 2
+
+[node name="ElementCardsRow" type="HBoxContainer" parent="UI/ElementSelectOverlay/CenterBox/SelectCard/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
 
 [node name="NormalBGMPlayer" type="AudioStreamPlayer" parent="UI" unique_id=1767988781]
 process_mode = 3

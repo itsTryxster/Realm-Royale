@@ -133,10 +133,13 @@ const VFX_CONFIGS := {
 }
 
 const VFX_HIT_TEX := preload("res://stylized-vfx-pack-17-effects/sword-slash-hit-2d/flipbook/sword-slash-hit-2d_alpha.png")
+const BURN_VFX_TEX := preload("res://stylized-vfx-pack-17-effects/ground-fire-eruption-2d/flipbook/ground-fire-eruption-2d_alpha.png")
 
 static var _species_frames_cache: Dictionary = {}
+static var _burn_frames: SpriteFrames = null
 
 signal defeated(enemy: Enemy)
+signal boss_defeated(enemy: Enemy)
 signal health_changed(enemy: Enemy, current_hp: int, max_hp: int)
 
 @export var enemy_type: Type = Type.RED_HOOD:
@@ -170,6 +173,14 @@ var _strike_hit_done: bool = false
 var _active_vfx: VfxFlipbook = null
 var _attack_anim_name: StringName = &"attack01"
 var _base_tint: Color = Color.WHITE
+var _slow_timer: float = 0.0
+var _slow_multiplier: float = 1.0
+var _burn_timer: float = 0.0
+var _burn_tick_timer: float = 0.0
+var _burn_tick_damage: int = 8
+var _burn_tick_interval: float = 0.6
+var _chill_particles: CPUParticles2D = null
+var _burn_vfx: AnimatedSprite2D = null
 
 var _spawn_anchor: Vector2 = Vector2.ZERO
 var _patrol_target: Vector2 = Vector2.ZERO
@@ -371,7 +382,7 @@ func set_aggro(player_node: Node2D) -> void:
 	is_aggroed = true
 	_attack_cooldown = randf_range(0.5, 1.3) * _attack_cooldown_multiplier
 
-func take_damage(amount: int, knockback_dir = 1) -> void:
+func take_damage(amount: int, knockback_dir = 1, is_dot: bool = false) -> void:
 	if Engine.is_editor_hint() or is_dead:
 		return
 
@@ -379,36 +390,53 @@ func take_damage(amount: int, knockback_dir = 1) -> void:
 	update_label()
 	health_changed.emit(self, health, max_health)
 
-	if not is_boss:
+	if not is_boss and not is_dot:
 		_windup_timer = 0.0
 		_strike_timer = 0.0
 		if is_instance_valid(_active_vfx):
 			_active_vfx.queue_free()
 			_active_vfx = null
 
-	var kdir: Vector2
-	if knockback_dir is Vector2:
-		kdir = knockback_dir.normalized() if knockback_dir != Vector2.ZERO else Vector2.RIGHT
+	var has_knockback := not is_dot
+	var kdir := Vector2.ZERO
+	if has_knockback:
+		if knockback_dir is Vector2:
+			if knockback_dir == Vector2.ZERO:
+				has_knockback = false
+			else:
+				kdir = knockback_dir.normalized()
+		elif float(knockback_dir) == 0.0:
+			has_knockback = false
+		else:
+			kdir = Vector2(float(knockback_dir), 0.0)
+
+	if has_knockback:
+		knockback_timer = 0.16
+		velocity = kdir * (225.0 * knockback_resistance)
 	else:
-		kdir = Vector2(float(knockback_dir), 0.0)
+		knockback_timer = 0.0
 
-	knockback_timer = 0.16
-	_hurt_anim_timer = 0.25
-	velocity = kdir * (225.0 * knockback_resistance)
+	if not is_dot:
+		_hurt_anim_timer = 0.25
 
-	_spawn_damage_number(amount)
+	_spawn_damage_number(amount, is_dot)
 
 	if sprite:
-		if health > 0:
+		if health > 0 and not is_dot:
 			SFX.play("enemy_hit")
 			sprite.play("hurt")
 		var tween = create_tween()
-		sprite.modulate = Color(1.6, 0.35, 0.35)
-		tween.tween_property(sprite, "modulate", _base_tint, 0.2)
+		sprite.modulate = Color(1.4, 0.55, 0.2) if is_dot else Color(1.6, 0.35, 0.35)
+		tween.tween_property(sprite, "modulate", _get_effective_tint(), 0.2)
 
 	if health <= 0:
 		is_dead = true
 		is_aggroed = false
+		_slow_timer = 0.0
+		_slow_multiplier = 1.0
+		_burn_timer = 0.0
+		_clear_chill_vfx()
+		_clear_burn_vfx()
 		SFX.play("enemy_defeat")
 		if collision_shape:
 			collision_shape.set_deferred("disabled", true)
@@ -417,6 +445,8 @@ func take_damage(amount: int, knockback_dir = 1) -> void:
 		if label:
 			label.text = "DEFEATED!"
 		_maybe_drop_heart()
+		if is_boss:
+			boss_defeated.emit(self)
 		defeated.emit(self)
 		if sprite:
 			sprite.play("death")
@@ -426,13 +456,14 @@ func take_damage(amount: int, knockback_dir = 1) -> void:
 		await fade.finished
 		queue_free()
 
-func _spawn_damage_number(amount: int) -> void:
+func _spawn_damage_number(amount: int, is_dot: bool = false) -> void:
 	var dmg := Label.new()
 	dmg.text = "-%d" % amount
 	dmg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dmg.position = Vector2(-24, -104)
 	dmg.size = Vector2(48, 22)
-	dmg.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+	var col := Color(1.0, 0.42, 0.16) if is_dot else Color(1.0, 0.86, 0.35)
+	dmg.add_theme_color_override("font_color", col)
 	dmg.add_theme_font_size_override("font_size", 15)
 	add_child(dmg)
 	var tw := create_tween()
@@ -452,12 +483,140 @@ func _maybe_drop_heart() -> void:
 			heart.set_deferred("global_position", global_position)
 			break
 
+func apply_slow(speed_multiplier: float = 0.5, duration: float = 2.5) -> void:
+	if Engine.is_editor_hint() or is_dead:
+		return
+	_slow_multiplier = minf(_slow_multiplier, clampf(speed_multiplier, 0.1, 1.0)) if _slow_timer > 0.0 else clampf(speed_multiplier, 0.1, 1.0)
+	_slow_timer = maxf(_slow_timer, duration)
+	_ensure_chill_vfx()
+	if sprite:
+		sprite.modulate = _get_effective_tint()
+
+func apply_burn(tick_damage: int = 8, duration: float = 3.0, tick_interval: float = 0.6) -> void:
+	if Engine.is_editor_hint() or is_dead:
+		return
+	_burn_tick_damage = maxi(_burn_tick_damage, tick_damage) if _burn_timer > 0.0 else tick_damage
+	_burn_tick_interval = maxf(0.2, tick_interval)
+	if _burn_timer <= 0.0:
+		_burn_tick_timer = _burn_tick_interval
+	_burn_timer = maxf(_burn_timer, duration)
+	_ensure_burn_vfx()
+	if sprite:
+		sprite.modulate = _get_effective_tint()
+
+func _ensure_chill_vfx() -> void:
+	if is_instance_valid(_chill_particles):
+		_chill_particles.emitting = true
+		return
+	var cp := CPUParticles2D.new()
+	cp.z_index = 2
+	cp.position = Vector2(0, -28)
+	cp.amount = 14
+	cp.lifetime = 0.75
+	cp.emitting = true
+	cp.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	cp.emission_rect_extents = Vector2(22, 24)
+	cp.direction = Vector2(0, 1)
+	cp.spread = 180.0
+	cp.gravity = Vector2(0, 18)
+	cp.initial_velocity_min = 6.0
+	cp.initial_velocity_max = 18.0
+	cp.scale_amount_min = 3.0
+	cp.scale_amount_max = 5.5
+	cp.color = Color(0.55, 0.92, 1.0, 0.9)
+	add_child(cp)
+	_chill_particles = cp
+
+func _clear_chill_vfx() -> void:
+	if is_instance_valid(_chill_particles):
+		_chill_particles.emitting = false
+		_chill_particles.queue_free()
+	_chill_particles = null
+
+static func _get_burn_frames() -> SpriteFrames:
+	if _burn_frames != null:
+		return _burn_frames
+	var sf := SpriteFrames.new()
+	sf.add_animation(&"burn")
+	sf.set_animation_loop(&"burn", true)
+	sf.set_animation_speed(&"burn", 26.0)
+	var tex_size := BURN_VFX_TEX.get_size()
+	var fw := tex_size.x / 7.0
+	var fh := tex_size.y / 7.0
+	for idx in range(47):
+		var col := idx % 7
+		var row := idx / 7
+		var at := AtlasTexture.new()
+		at.atlas = BURN_VFX_TEX
+		at.region = Rect2(col * fw, row * fh, fw, fh)
+		sf.add_frame(&"burn", at)
+	_burn_frames = sf
+	return sf
+
+func _ensure_burn_vfx() -> void:
+	if is_instance_valid(_burn_vfx):
+		if not _burn_vfx.is_playing():
+			_burn_vfx.play(&"burn")
+		return
+	var fx := AnimatedSprite2D.new()
+	fx.z_index = 2
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	fx.sprite_frames = _get_burn_frames()
+	fx.position = Vector2(0, -22)
+	var sc := 0.24 if is_boss else 0.18
+	fx.scale = Vector2(sc, sc)
+	fx.modulate = Color(1.15, 0.85, 0.65, 0.88)
+	add_child(fx)
+	fx.play(&"burn")
+	_burn_vfx = fx
+
+func _clear_burn_vfx() -> void:
+	if is_instance_valid(_burn_vfx):
+		_burn_vfx.queue_free()
+	_burn_vfx = null
+
+func _get_effective_move_speed() -> float:
+	return move_speed * (_slow_multiplier if _slow_timer > 0.0 else 1.0)
+
+func _get_effective_tint() -> Color:
+	if _slow_timer > 0.0 and _burn_timer > 0.0:
+		return _base_tint.lerp(Color(0.85, 0.7, 0.85), 0.6)
+	if _slow_timer > 0.0:
+		return Color(0.35, 0.85, 1.35)
+	if _burn_timer > 0.0:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.015)
+		return Color(1.25, 0.50 + 0.16 * pulse, 0.22)
+	return _base_tint
+
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
 	if _hurt_anim_timer > 0.0:
 		_hurt_anim_timer = max(0.0, _hurt_anim_timer - delta)
+
+	if _slow_timer > 0.0:
+		_slow_timer = max(0.0, _slow_timer - delta)
+		if _slow_timer <= 0.0:
+			_slow_multiplier = 1.0
+			_clear_chill_vfx()
+			if sprite and not is_dead:
+				sprite.modulate = _get_effective_tint()
+
+	if _burn_timer > 0.0 and not is_dead:
+		_burn_timer = max(0.0, _burn_timer - delta)
+		if sprite and _hurt_anim_timer <= 0.0:
+			sprite.modulate = _get_effective_tint()
+		_burn_tick_timer -= delta
+		if _burn_tick_timer <= 0.0:
+			_burn_tick_timer += _burn_tick_interval
+			take_damage(_burn_tick_damage, Vector2.ZERO, true)
+			if is_dead:
+				return
+		if _burn_timer <= 0.0:
+			_clear_burn_vfx()
+			if sprite and not is_dead:
+				sprite.modulate = _get_effective_tint()
 
 	if is_dead:
 		velocity = velocity.move_toward(Vector2.ZERO, 700.0 * delta)
@@ -487,7 +646,7 @@ func _process_patrol_ai(delta: float) -> void:
 			_pick_next_patrol_point()
 	else:
 		var dir := to_patrol.normalized()
-		var patrol_speed := move_speed * 0.42
+		var patrol_speed := _get_effective_move_speed() * 0.42
 		velocity = velocity.move_toward(dir * patrol_speed, acceleration * 0.6 * delta)
 		if sprite and abs(dir.x) > 0.05:
 			sprite.flip_h = (dir.x < 0)
@@ -522,19 +681,19 @@ func _process_combat_ai(delta: float) -> void:
 			_strike_hit_done = false
 			_active_vfx = null
 			if sprite:
-				sprite.modulate = _base_tint
+				sprite.modulate = _get_effective_tint()
 		return
 
 	if _strike_timer > 0.0:
 		_strike_timer -= delta
-		var burst_speed := move_speed * (2.7 if is_boss else (2.35 if _is_charger() else 1.85))
+		var burst_speed := _get_effective_move_speed() * (2.7 if is_boss else (2.35 if _is_charger() else 1.85))
 		velocity = _strike_dir * burst_speed
-		if not _strike_hit_done:
+		if not _strike_hit_done and is_aggroed and is_instance_valid(target) and not target.get("is_dead"):
 			var cfg: Dictionary = VFX_CONFIGS.get(enemy_type, {})
 			var reach: float = float(cfg.get("reach", 64.0))
 			if is_boss:
 				reach = maxf(reach, 92.0)
-			if dist <= reach and target.has_method("take_player_damage"):
+			if dist <= reach and _has_line_of_sight(target.global_position) and target.has_method("take_player_damage"):
 				target.take_player_damage(1, _strike_dir)
 				_spawn_hit_vfx(target.global_position + Vector2(0, -24))
 				_strike_hit_done = true
@@ -552,16 +711,17 @@ func _process_combat_ai(delta: float) -> void:
 			sprite.play(anim_to_play)
 		return
 
+	var cur_speed := _get_effective_move_speed()
 	if dist > stop_distance:
 		var desired_dir := _steer_around_obstacles(dir_to_target)
 		desired_dir = (desired_dir + _get_separation_force() * 0.55).normalized()
-		velocity = velocity.move_toward(desired_dir * move_speed, acceleration * delta)
+		velocity = velocity.move_toward(desired_dir * cur_speed, acceleration * delta)
 		if sprite and abs(desired_dir.x) > 0.05:
 			sprite.flip_h = (desired_dir.x < 0)
 	else:
 		var tangent := Vector2(-dir_to_target.y, dir_to_target.x) * _strafe_sign
 		var strafe_dir := (tangent + _get_separation_force() * 0.6).normalized()
-		velocity = velocity.move_toward(strafe_dir * (move_speed * 0.55), acceleration * delta)
+		velocity = velocity.move_toward(strafe_dir * (cur_speed * 0.55), acceleration * delta)
 		if sprite and abs(dir_to_target.x) > 0.05:
 			sprite.flip_h = (dir_to_target.x < 0)
 
@@ -619,6 +779,18 @@ func _spawn_hit_vfx(hit_pos: Vector2) -> void:
 	vfx.setup(VFX_HIT_TEX, 3, 3, 9, 36.0, Vector2(0.24, 0.24), _strike_dir.angle(), Vector2.ZERO)
 	vfx.global_position = hit_pos
 	get_parent().add_child(vfx)
+
+func _has_line_of_sight(dest_pos: Vector2) -> bool:
+	var space := get_world_2d().direct_space_state
+	if not space:
+		return true
+	var origin := global_position + Vector2(0, -14)
+	var dest := dest_pos + Vector2(0, -14)
+	var exclude := [get_rid()]
+	if target is CollisionObject2D:
+		exclude.append(target.get_rid())
+	var q := PhysicsRayQueryParameters2D.create(origin, dest, 1, exclude)
+	return space.intersect_ray(q).is_empty()
 
 func _steer_around_obstacles(desired_dir: Vector2) -> Vector2:
 	var space := get_world_2d().direct_space_state
