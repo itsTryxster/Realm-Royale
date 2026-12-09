@@ -32,11 +32,11 @@ func _apply_type_stats() -> void:
 	if sprite:
 		sprite.modulate = _base_tint
 
-func take_damage(amount: int, knockback_dir = 1) -> void:
+func take_damage(amount: int, knockback_dir = 1, is_dot: bool = false) -> void:
 	if Engine.is_editor_hint() or is_dead:
 		return
 	var mitigated := maxi(1, roundi(float(amount) * (1.0 - defense)))
-	super.take_damage(mitigated, knockback_dir)
+	super.take_damage(mitigated, knockback_dir, is_dot)
 	if health <= 0 and not _death_vfx_spawned:
 		_death_vfx_spawned = true
 		_spawn_burst_vfx(global_position + Vector2(0, -24), Color(1.0, 0.3, 0.45), 0.55)

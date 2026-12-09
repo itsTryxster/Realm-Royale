@@ -7,11 +7,8 @@ class_name DungeonGenerator
 signal dungeon_generated(info: Dictionary)
 signal room_entered(room_data: Dictionary)
 signal room_cleared(room_data: Dictionary)
-<<<<<<< HEAD
 signal room_enemies_spawned(enemies: Array[Enemy])
-=======
 signal princess_rescued
->>>>>>> 638e945 (level 7 final boss)
 
 const TILE_SIZE := 64       # World tile size (16px native * 4x TileMapLayer scale)
 const ATLAS_TILE_SIZE := 16 # Native pixel size in PNG/walls_floor.png

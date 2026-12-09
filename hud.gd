@@ -10,14 +10,9 @@ signal element_selected(element_id: String)
 
 const HEART_FULL := preload("res://assets/ui/heart_full.png")
 const HEART_EMPTY := preload("res://assets/ui/heart_empty.png")
-<<<<<<< HEAD
 const FULL_SWORDS_TEX := preload("res://sprites/weapons/full_swords.png")
-const MAX_LEVEL := 6
-const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975]
-=======
 const MAX_LEVEL := 7
 const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975, 2400]
->>>>>>> 638e945 (level 7 final boss)
 const BOSS_NAMES_BY_LEVEL := [
 	"ARCHDEMON BOSS",
 	"WARDEN ARCHDEMON",
@@ -402,19 +397,16 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 	_enemies_remaining = maxi(0, _enemies_remaining - 1)
 	_refresh_progress_label()
 
-<<<<<<< HEAD
 	if _enemies_remaining <= 0:
-		if _boss_reward_active or _pending_boss_chest:
-			if _pending_boss_chest and not _boss_reward_active:
-				show_banner("OPEN THE BOSS REWARD CHEST!", Color(0.95, 0.82, 0.35))
-=======
-	if remaining <= 0:
 		if _current_level == 7:
 			_fade_out_all_bgm()
 			if boss_panel:
 				boss_panel.visible = false
 			show_banner("BOSS DEFEATED! GRAB THE KEY & FREE THE PRINCESS!", Color(1.0, 0.88, 0.35))
->>>>>>> 638e945 (level 7 final boss)
+			return
+		if _boss_reward_active or _pending_boss_chest:
+			if _pending_boss_chest and not _boss_reward_active:
+				show_banner("OPEN THE BOSS REWARD CHEST!", Color(0.95, 0.82, 0.35))
 			return
 		_game_ended = true
 		_fade_out_all_bgm()
@@ -426,7 +418,6 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 		else:
 			_show_win_overlay()
 
-<<<<<<< HEAD
 func get_enemies_remaining() -> int:
 	return _enemies_remaining
 
@@ -503,9 +494,6 @@ func _on_boss_reward_claim_pressed() -> void:
 	boss_reward_claimed.emit(claimed_id)
 
 func complete_level_after_boss_reward() -> void:
-=======
-func on_princess_rescued() -> void:
->>>>>>> 638e945 (level 7 final boss)
 	if _game_ended:
 		return
 	_game_ended = true
@@ -513,7 +501,17 @@ func on_princess_rescued() -> void:
 	if boss_panel:
 		boss_panel.visible = false
 	_show_win_overlay()
-<<<<<<< HEAD
+
+func on_princess_rescued() -> void:
+	if _game_ended:
+		return
+	_game_ended = true
+	_fade_out_all_bgm()
+	if boss_panel:
+		boss_panel.visible = false
+	_show_win_overlay()
+	if win_subtitle:
+		win_subtitle.text = "You defeated the Demon Slime and rescued the Princess!"
 
 func complete_final_level_victory() -> void:
 	complete_level_after_boss_reward()
@@ -659,10 +657,6 @@ func _on_element_choice_pressed(element_id: String) -> void:
 	SFX.play("ui_countdown_go")
 	get_tree().paused = false
 	element_selected.emit(element_id)
-=======
-	if win_subtitle:
-		win_subtitle.text = "You defeated the Demon Slime and rescued the Princess!"
->>>>>>> 638e945 (level 7 final boss)
 
 func _on_level1_clear_cutscene_finished() -> void:
 	_show_win_overlay()

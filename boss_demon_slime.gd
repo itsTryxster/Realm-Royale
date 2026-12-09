@@ -166,7 +166,7 @@ func _begin_transform() -> void:
 	if is_instance_valid(target) and target.has_method("_trigger_shake"):
 		target._trigger_shake(7.0, 0.35)
 
-func take_damage(amount: int, knockback_dir = 1) -> void:
+func take_damage(amount: int, knockback_dir = 1, is_dot: bool = false) -> void:
 	if Engine.is_editor_hint() or is_dead:
 		return
 	var mitigated := maxi(1, roundi(float(amount) * (1.0 - defense)))
@@ -180,7 +180,7 @@ func take_damage(amount: int, knockback_dir = 1) -> void:
 
 	_hit_streak += 1
 	_hit_reset_timer = 1.6
-	super.take_damage(mitigated, knockback_dir)
+	super.take_damage(mitigated, knockback_dir, is_dot)
 
 	if not _enraged and health > 0 and health <= int(max_health * 0.5):
 		_trigger_enrage()

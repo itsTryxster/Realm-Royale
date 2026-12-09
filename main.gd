@@ -9,12 +9,8 @@ class_name MainGame
 @onready var player: Player = $WorldSort/Player
 @onready var hud: GameHUD = $UI
 
-<<<<<<< HEAD
-const MAX_LEVEL := 6
-const CHEST_SCENE := preload("res://chest.tscn")
-=======
 const MAX_LEVEL := 7
->>>>>>> 638e945 (level 7 final boss)
+const CHEST_SCENE := preload("res://chest.tscn")
 
 var _current_level: int = 1
 var _reset_progression_next_build: bool = false
@@ -32,11 +28,8 @@ func _ready() -> void:
 	if generator:
 		generator.room_entered.connect(_on_room_entered)
 		generator.room_cleared.connect(_on_room_cleared)
-<<<<<<< HEAD
 		generator.room_enemies_spawned.connect(_on_room_enemies_spawned)
-=======
 		generator.princess_rescued.connect(_on_princess_rescued)
->>>>>>> 638e945 (level 7 final boss)
 
 	# Build an initial preview dungeon behind the Start Menu
 	_build_run()

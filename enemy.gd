@@ -545,7 +545,7 @@ static func _get_burn_frames() -> SpriteFrames:
 	var fh := tex_size.y / 7.0
 	for idx in range(47):
 		var col := idx % 7
-		var row := idx / 7
+		var row: int = floori(float(idx) / 7.0)
 		var at := AtlasTexture.new()
 		at.atlas = BURN_VFX_TEX
 		at.region = Rect2(col * fw, row * fh, fw, fh)
