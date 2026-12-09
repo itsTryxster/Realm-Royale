@@ -1,6 +1,6 @@
 extends Control
 
-const GAME_SCENE_PATH := "res://main.tscn"
+const GAME_SCENE_PATH := "res://intro_cutscene.tscn"
 const MUSIC_BUS_NAME := &"Music"
 
 const DEFAULT_KEY_BINDINGS := {

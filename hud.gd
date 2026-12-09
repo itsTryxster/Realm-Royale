@@ -6,6 +6,8 @@ signal restart_requested
 
 const HEART_FULL := preload("res://assets/ui/heart_full.png")
 const HEART_EMPTY := preload("res://assets/ui/heart_empty.png")
+const LEVEL1_CLEAR_CUTSCENE_SCENE := preload("res://level1_clear_cutscene.tscn")
+const BOSS_INTRO_CUTSCENE_SCENE := preload("res://boss_intro_cutscene.tscn")
 const MAIN_MENU_SCENE_PATH := "res://main_menu.tscn"
 const MUSIC_BUS_NAME := &"Music"
 const BGM_FADE_DURATION := 0.5
@@ -101,6 +103,9 @@ var _rebinding_action: StringName = &""
 var _action_buttons: Dictionary = {}
 var _active_bgm: BGMTrack = BGMTrack.NONE
 var _bgm_tween: Tween = null
+var _level1_clear_cutscene: Control = null
+var _boss_intro_cutscene: Control = null
+var _boss_intro_played: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -162,6 +167,20 @@ func _ready() -> void:
 	if win_menu_button:
 		win_menu_button.pressed.connect(_on_open_menu_pressed)
 
+	_level1_clear_cutscene = LEVEL1_CLEAR_CUTSCENE_SCENE.instantiate()
+	if _level1_clear_cutscene:
+		_level1_clear_cutscene.visible = false
+		add_child(_level1_clear_cutscene)
+		if _level1_clear_cutscene.has_signal(&"cutscene_finished"):
+			_level1_clear_cutscene.cutscene_finished.connect(_on_level1_clear_cutscene_finished)
+
+	_boss_intro_cutscene = BOSS_INTRO_CUTSCENE_SCENE.instantiate()
+	if _boss_intro_cutscene:
+		_boss_intro_cutscene.visible = false
+		add_child(_boss_intro_cutscene)
+		if _boss_intro_cutscene.has_signal(&"cutscene_finished"):
+			_boss_intro_cutscene.cutscene_finished.connect(_on_boss_intro_cutscene_finished)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _rebinding_action != &"":
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -176,7 +195,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_rebind(_rebinding_action, event)
 			return
 
-	if _in_menu or _game_ended:
+	if _in_menu or _game_ended or (_boss_intro_cutscene and _boss_intro_cutscene.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
@@ -199,6 +218,7 @@ func bind_player(player: Player) -> void:
 
 func set_dungeon_info(info: Dictionary) -> void:
 	_game_ended = false
+	_boss_intro_played = false
 	_play_normal_bgm_immediate()
 	_total_combat_rooms = int(info.get("combat_room_count", 0))
 	_cleared_combat_rooms = 0
@@ -229,9 +249,19 @@ func on_room_entered(room_data: Dictionary) -> void:
 		if boss_bar:
 			boss_bar.max_value = 300
 			boss_bar.value = 300
-		_crossfade_to(BGMTrack.BOSS)
+		if not _boss_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
+			_boss_intro_played = true
+			_fade_out_all_bgm()
+			get_tree().paused = true
+			_boss_intro_cutscene.start_cutscene()
+		else:
+			_crossfade_to(BGMTrack.BOSS)
 	elif room_data.get("kind", 0) != DungeonGenerator.RoomKind.BOSS:
 		_crossfade_to(BGMTrack.NORMAL)
+
+func _on_boss_intro_cutscene_finished() -> void:
+	get_tree().paused = false
+	_crossfade_to(BGMTrack.BOSS)
 
 func on_room_cleared(room_data: Dictionary) -> void:
 	if room_data.get("kind", 0) != DungeonGenerator.RoomKind.ENTRANCE:
@@ -272,12 +302,23 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 		_fade_out_all_bgm()
 		if boss_panel:
 			boss_panel.visible = false
-		if win_subtitle:
-			win_subtitle.text = "Cleared all %d dungeon rooms!" % _total_combat_rooms
-		if win_overlay:
-			win_overlay.visible = true
-		SFX.play("stage_clear")
 		get_tree().paused = true
+		if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+			_level1_clear_cutscene.start_cutscene()
+		else:
+			_show_win_overlay()
+
+func _on_level1_clear_cutscene_finished() -> void:
+	_show_win_overlay()
+
+func _show_win_overlay() -> void:
+	if win_subtitle:
+		win_subtitle.text = "Cleared all %d dungeon rooms!" % _total_combat_rooms
+	if win_overlay:
+		win_overlay.visible = true
+	if has_node("/root/SFX"):
+		get_node("/root/SFX").play("stage_clear")
+	get_tree().paused = true
 
 func show_banner(text: String, col: Color = Color.WHITE) -> void:
 	if not banner_label:
@@ -380,12 +421,20 @@ func _on_new_map_pressed() -> void:
 func _on_open_menu_pressed() -> void:
 	_cancel_rebind()
 	_stop_all_bgm_immediate()
+	if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"stop_cutscene"):
+		_level1_clear_cutscene.stop_cutscene()
+	if _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"stop_cutscene"):
+		_boss_intro_cutscene.stop_cutscene()
 	_game_ended = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
 func _close_overlays_and_unpause() -> void:
 	_in_menu = false
+	if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"stop_cutscene"):
+		_level1_clear_cutscene.stop_cutscene()
+	if _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"stop_cutscene"):
+		_boss_intro_cutscene.stop_cutscene()
 	if start_menu_overlay:
 		start_menu_overlay.visible = false
 	if pause_settings_panel:
