@@ -1,8 +1,8 @@
 extends Node2D
 class_name DungeonGenerator
 
-## Generates a procedural random dungeon using Godot TileMapLayers
-## and the downloaded Craftpix PNG dungeon tileset, animated props, and traps.
+## Generates a procedural random dungeon using Godot TileMapLayers,
+## animated props, and traps.
 
 signal dungeon_generated(info: Dictionary)
 signal room_entered(room_data: Dictionary)
@@ -39,6 +39,18 @@ const ARCH_RIGHT_TOP := Vector2i(3, 13)
 const ARCH_RIGHT_BOT := Vector2i(3, 14)
 const DOOR_THRESHOLD := Vector2i(1, 9)
 
+# Decorative solid wall doors & alcoves from Source 0 (PNG/walls_floor.png)
+const WF_WOOD_DOOR_TL := Vector2i(5, 19)
+const WF_WOOD_DOOR_TR := Vector2i(6, 19)
+const WF_WOOD_DOOR_BL := Vector2i(5, 20)
+const WF_WOOD_DOOR_BR := Vector2i(6, 20)
+const WF_GATE_DOOR_TL := Vector2i(7, 19)
+const WF_GATE_DOOR_TR := Vector2i(8, 19)
+const WF_GATE_DOOR_BL := Vector2i(7, 20)
+const WF_GATE_DOOR_BR := Vector2i(8, 20)
+const WF_ALCOVE_TOP := Vector2i(9, 19)
+const WF_ALCOVE_BOT := Vector2i(9, 20)
+
 # Raised stone dais (9-slice on CarpetDecorLayer)
 const DAIS_TL := Vector2i(0, 5)
 const DAIS_T := Vector2i(1, 5)
@@ -52,6 +64,10 @@ const DAIS_BR := Vector2i(2, 7)
 
 const WALLS_FLOOR_TEX := preload("res://PNG/walls_floor.png")
 const CRACKS_FLOOR_TEX := preload("res://PNG/decorative_cracks_floor.png")
+const WATER_COAST_TEX := preload("res://PNG/Water_coasts_animation.png")
+const WALL_CRACKS_TEX := preload("res://PNG/decorative_cracks_walls.png")
+const FIRE_ZONE_TEX := preload("res://Dungeon tileset.png")
+const CREEPY_CRYPT_TEX := preload("res://assets/dungeon/level5to6/TGOD_CreepyCrypt.png")
 const ENEMY_SCENE := preload("res://enemy.tscn")
 const PROP_SCENE := preload("res://dungeon_prop.tscn")
 const CHEST_SCENE := preload("res://chest.tscn")
@@ -59,6 +75,103 @@ const BARRIER_SCRIPT := preload("res://room_barrier.gd")
 const ROOM_CTRL_SCRIPT := preload("res://room_controller.gd")
 const DUNGEON_FX_SCRIPT := preload("res://dungeon_fx.gd")
 const DUNGEON_TRAP_SCRIPT := preload("res://dungeon_trap.gd")
+const TORCH_GLOW_SCRIPT := preload("res://torch_glow.gd")
+
+# Source 2: Dungeon tileset.png (24 x 12 grid of 16x16 tiles, used for Levels 3 & 4)
+const FZ_VOID := Vector2i(0, 0)
+const FZ_FLOOR_MAIN := Vector2i(10, 8)
+const FZ_STAIRS := Vector2i(9, 1)
+const FZ_GRATE := Vector2i(9, 2)
+
+const FZ_WALL_TOP_UPPER := Vector2i(0, 1)
+const FZ_WALL_TOP_UPPER_ALT := Vector2i(1, 1)
+const FZ_WALL_TOP_LOWER := Vector2i(0, 2)
+const FZ_WALL_TOP_LOWER_ALT := Vector2i(1, 2)
+const FZ_WALL_TOP_CRACK := Vector2i(2, 3)
+const FZ_WALL_LEFT := Vector2i(2, 1)
+const FZ_WALL_RIGHT := Vector2i(2, 1)
+const FZ_WALL_BOTTOM_CAP := Vector2i(0, 1)
+const FZ_WALL_BOTTOM_FACE := Vector2i(0, 2)
+
+const FZ_CORNER_NW := Vector2i(2, 0)
+const FZ_CORNER_NE := Vector2i(4, 0)
+const FZ_CORNER_SW := Vector2i(2, 1)
+const FZ_CORNER_SE := Vector2i(2, 1)
+const FZ_CORNER_INNER := Vector2i(2, 1)
+const FZ_ARCH_UPPER := Vector2i(5, 0)
+const FZ_ARCH_LOWER := Vector2i(5, 1)
+
+const FZ_WALL_BANNER_RED_TOP := Vector2i(0, 3)
+const FZ_WALL_BANNER_RED_BOT := Vector2i(0, 4)
+const FZ_WALL_BANNER_BLUE_TOP := Vector2i(5, 3)
+const FZ_WALL_BANNER_BLUE_BOT := Vector2i(5, 4)
+const FZ_WALL_GRATE_TOP := Vector2i(1, 3)
+const FZ_WALL_GRATE_BOT := Vector2i(1, 4)
+const FZ_WALL_ALCOVE_TOP := Vector2i(4, 3)
+const FZ_WALL_ALCOVE_BOT := Vector2i(4, 4)
+const FZ_WALL_FIRE_TOP := Vector2i(8, 3)
+const FZ_WALL_FIRE_BOT := Vector2i(8, 4)
+const FZ_WALL_TORCH_TOP := Vector2i(11, 5)
+const FZ_WALL_TORCH_BOT := Vector2i(11, 6)
+const FZ_GOLD_DOOR_TL := Vector2i(0, 5)
+const FZ_GOLD_DOOR_TC := Vector2i(1, 5)
+const FZ_GOLD_DOOR_TR := Vector2i(2, 5)
+const FZ_GOLD_DOOR_BL := Vector2i(0, 6)
+const FZ_GOLD_DOOR_BC := Vector2i(1, 6)
+const FZ_GOLD_DOOR_BR := Vector2i(2, 6)
+
+const FZ_DAIS_TL := Vector2i(4, 9)
+const FZ_DAIS_T := Vector2i(5, 9)
+const FZ_DAIS_TR := Vector2i(6, 9)
+const FZ_DAIS_L := Vector2i(4, 10)
+const FZ_DAIS_C := Vector2i(5, 10)
+const FZ_DAIS_R := Vector2i(6, 10)
+const FZ_DAIS_BL := Vector2i(4, 11)
+const FZ_DAIS_B := Vector2i(5, 11)
+const FZ_DAIS_BR := Vector2i(6, 11)
+
+# Source 3: TGOD_CreepyCrypt.png (20 x 21 grid of 16x16 tiles, used for Levels 5 & 6)
+const CC_VOID := Vector2i(1, 10)
+const CC_FLOOR_MAIN := Vector2i(1, 1)
+const CC_WALL_TOP_CAP := Vector2i(1, 11)
+const CC_WALL_BRICK_UPPER := Vector2i(4, 5)
+const CC_WALL_BRICK_UPPER_L := Vector2i(3, 5)
+const CC_WALL_BRICK_UPPER_R := Vector2i(5, 5)
+const CC_WALL_BRICK_LOWER := Vector2i(4, 7)
+const CC_WALL_BRICK_LOWER_L := Vector2i(3, 7)
+const CC_WALL_BRICK_LOWER_R := Vector2i(5, 7)
+const CC_WALL_LEFT := Vector2i(2, 10)
+const CC_WALL_RIGHT := Vector2i(0, 10)
+const CC_WALL_BOTTOM := Vector2i(1, 9)
+
+const CC_CORNER_NW := Vector2i(6, 11)
+const CC_CORNER_NE := Vector2i(5, 11)
+const CC_CORNER_SW := Vector2i(6, 10)
+const CC_CORNER_SE := Vector2i(5, 10)
+const CC_CORNER_OUTER_SW := Vector2i(2, 9)
+const CC_CORNER_OUTER_SE := Vector2i(0, 9)
+
+const CC_ARCH_L_TOP := Vector2i(17, 13)
+const CC_ARCH_L_BOT := Vector2i(17, 14)
+const CC_ARCH_R_TOP := Vector2i(19, 13)
+const CC_ARCH_R_BOT := Vector2i(19, 14)
+
+const CC_ANGEL_L_TOP := Vector2i(3, 8)
+const CC_ANGEL_R_TOP := Vector2i(4, 8)
+const CC_ANGEL_L_BOT := Vector2i(3, 9)
+const CC_ANGEL_R_BOT := Vector2i(4, 9)
+const CC_URN_TOP := Vector2i(5, 8)
+const CC_URN_BOT := Vector2i(5, 9)
+const CC_TABLET_L_TOP := Vector2i(4, 14)
+const CC_TABLET_R_TOP := Vector2i(5, 14)
+const CC_TABLET_L_BOT := Vector2i(4, 15)
+const CC_TABLET_R_BOT := Vector2i(5, 15)
+const CC_OSSUARY_TL := Vector2i(3, 12)
+const CC_OSSUARY_TC := Vector2i(4, 12)
+const CC_OSSUARY_TR := Vector2i(5, 12)
+const CC_OSSUARY_BL := Vector2i(3, 13)
+const CC_OSSUARY_BC := Vector2i(4, 13)
+const CC_OSSUARY_BR := Vector2i(5, 13)
 
 enum RoomKind {
 	ENTRANCE,
@@ -76,6 +189,62 @@ const ROOM_DISPLAY_NAMES := {
 	RoomKind.VAULT: "Storage Vault",
 	RoomKind.BARRACKS: "Guard Barracks",
 	RoomKind.BOSS: "Throne Sanctum",
+}
+
+const MAX_LEVEL := 6
+
+const LEVEL2_ROOM_DISPLAY_NAMES := {
+	RoomKind.ENTRANCE: "Crypt Entrance",
+	RoomKind.EMBER: "Ashen Gallery",
+	RoomKind.PILLAR_HALL: "Burial Hall",
+	RoomKind.VAULT: "Relic Vault",
+	RoomKind.BARRACKS: "Ashen Barracks",
+	RoomKind.BOSS: "Warden's Sanctum",
+}
+
+const LEVEL3_ROOM_DISPLAY_NAMES := {
+	RoomKind.ENTRANCE: "Cavern Gate",
+	RoomKind.EMBER: "Crimson Gallery",
+	RoomKind.PILLAR_HALL: "Bloodstone Hall",
+	RoomKind.VAULT: "Smuggler's Vault",
+	RoomKind.BARRACKS: "Warband Barracks",
+	RoomKind.BOSS: "Crimson Sanctum",
+}
+
+const LEVEL4_ROOM_DISPLAY_NAMES := {
+	RoomKind.ENTRANCE: "Abyssal Gate",
+	RoomKind.EMBER: "Rift Chamber",
+	RoomKind.PILLAR_HALL: "Obsidian Hall",
+	RoomKind.VAULT: "Forbidden Vault",
+	RoomKind.BARRACKS: "Doom Barracks",
+	RoomKind.BOSS: "Warlock's Sanctum",
+}
+
+const LEVEL5_ROOM_DISPLAY_NAMES := {
+	RoomKind.ENTRANCE: "Crypt Vestibule",
+	RoomKind.EMBER: "Catacomb Nave",
+	RoomKind.PILLAR_HALL: "Ossuary Hall",
+	RoomKind.VAULT: "Cursed Reliquary",
+	RoomKind.BARRACKS: "Boneguard Keep",
+	RoomKind.BOSS: "Bone Throne",
+}
+
+const LEVEL6_ROOM_DISPLAY_NAMES := {
+	RoomKind.ENTRANCE: "Catacomb Abyss",
+	RoomKind.EMBER: "Lich's Gallery",
+	RoomKind.PILLAR_HALL: "Sepulcher Hall",
+	RoomKind.VAULT: "Phylactery Vault",
+	RoomKind.BARRACKS: "Deathknight Bastion",
+	RoomKind.BOSS: "Warlock's Ossuary",
+}
+
+const LEVEL_LAYER_TINTS := {
+	1: Color.WHITE,
+	2: Color(0.90, 0.94, 1.05),
+	3: Color.WHITE,
+	4: Color(0.92, 0.84, 1.06),
+	5: Color.WHITE,
+	6: Color(0.90, 0.85, 1.06),
 }
 
 @export var ground_layer_path: NodePath
@@ -100,11 +269,31 @@ var _barriers_root: Node2D
 var _enemies_root: Node2D
 var _lights_root: Node2D
 var _runtime_tileset: TileSet = null
+var _base_atlas_source_id: int = 0
 var _atlas_source_id: int = 0
 var _cracks_source_id: int = 1
+var _firezone_source_id: int = 2
+var _crypt_source_id: int = 3
+var _water_source_id: int = 4
+var _wall_cracks_source_id: int = 5
+var _current_level: int = 1
+
+func _is_fire_zone_level() -> bool:
+	return _current_level == 3 or _current_level == 4
+
+func _is_creepy_crypt_level() -> bool:
+	return _current_level >= 5
+
+func _active_source_id() -> int:
+	if _is_creepy_crypt_level():
+		return _crypt_source_id
+	if _is_fire_zone_level():
+		return _firezone_source_id
+	return _base_atlas_source_id
 
 func _ensure_tileset() -> TileSet:
 	if _runtime_tileset != null:
+		_atlas_source_id = _active_source_id()
 		return _runtime_tileset
 
 	var ts := TileSet.new()
@@ -117,13 +306,25 @@ func _ensure_tileset() -> TileSet:
 	atlas.resource_name = "WallsFloorAtlas"
 	atlas.texture = WALLS_FLOOR_TEX
 	atlas.texture_region_size = Vector2i(ATLAS_TILE_SIZE, ATLAS_TILE_SIZE)
-	_atlas_source_id = ts.add_source(atlas, 0)
+	_base_atlas_source_id = ts.add_source(atlas, 0)
 
 	var cracks := TileSetAtlasSource.new()
 	cracks.resource_name = "FloorCracksAtlas"
 	cracks.texture = CRACKS_FLOOR_TEX
 	cracks.texture_region_size = Vector2i(ATLAS_TILE_SIZE, ATLAS_TILE_SIZE)
 	_cracks_source_id = ts.add_source(cracks, 1)
+
+	var fz := TileSetAtlasSource.new()
+	fz.resource_name = "FireZoneAtlas"
+	fz.texture = FIRE_ZONE_TEX
+	fz.texture_region_size = Vector2i(ATLAS_TILE_SIZE, ATLAS_TILE_SIZE)
+	_firezone_source_id = ts.add_source(fz, 2)
+
+	var cc := TileSetAtlasSource.new()
+	cc.resource_name = "CreepyCryptAtlas"
+	cc.texture = CREEPY_CRYPT_TEX
+	cc.texture_region_size = Vector2i(ATLAS_TILE_SIZE, ATLAS_TILE_SIZE)
+	_crypt_source_id = ts.add_source(cc, 3)
 
 	var full_box := PackedVector2Array([
 		Vector2(-8, -8),
@@ -138,6 +339,9 @@ func _ensure_tileset() -> TileSet:
 		WALL_LEFT, WALL_RIGHT, WALL_BOTTOM, WALL_SOLID,
 		CORNER_NW, CORNER_NE, CORNER_SW, CORNER_SE, CORNER_INNER,
 		ARCH_LEFT_TOP, ARCH_LEFT_BOT, ARCH_RIGHT_TOP, ARCH_RIGHT_BOT,
+		WF_WOOD_DOOR_TL, WF_WOOD_DOOR_TR, WF_WOOD_DOOR_BL, WF_WOOD_DOOR_BR,
+		WF_GATE_DOOR_TL, WF_GATE_DOOR_TR, WF_GATE_DOOR_BL, WF_GATE_DOOR_BR,
+		WF_ALCOVE_TOP, WF_ALCOVE_BOT,
 	]
 
 	for y in range(23):
@@ -154,6 +358,83 @@ func _ensure_tileset() -> TileSet:
 		for x in range(8):
 			cracks.create_tile(Vector2i(x, y))
 
+	var solid_fz_tiles: Array[Vector2i] = [
+		FZ_VOID,
+		FZ_WALL_TOP_UPPER, FZ_WALL_TOP_UPPER_ALT,
+		FZ_WALL_TOP_LOWER, FZ_WALL_TOP_LOWER_ALT, FZ_WALL_TOP_CRACK,
+		FZ_WALL_LEFT, FZ_WALL_RIGHT,
+		FZ_CORNER_NW, FZ_CORNER_NE,
+		FZ_ARCH_UPPER, FZ_ARCH_LOWER,
+		FZ_WALL_BANNER_RED_TOP, FZ_WALL_BANNER_RED_BOT,
+		FZ_WALL_BANNER_BLUE_TOP, FZ_WALL_BANNER_BLUE_BOT,
+		FZ_WALL_GRATE_TOP, FZ_WALL_GRATE_BOT,
+		FZ_WALL_ALCOVE_TOP, FZ_WALL_ALCOVE_BOT,
+		FZ_WALL_FIRE_TOP, FZ_WALL_FIRE_BOT,
+		FZ_GOLD_DOOR_TL, FZ_GOLD_DOOR_TC, FZ_GOLD_DOOR_TR,
+		FZ_GOLD_DOOR_BL, FZ_GOLD_DOOR_BC, FZ_GOLD_DOOR_BR,
+	]
+
+	for y in range(12):
+		for x in range(24):
+			var coord := Vector2i(x, y)
+			fz.create_tile(coord)
+			if solid_fz_tiles.has(coord):
+				var td: TileData = fz.get_tile_data(coord, 0)
+				if td:
+					td.add_collision_polygon(0)
+					td.set_collision_polygon_points(0, 0, full_box)
+
+	var solid_cc_tiles: Array[Vector2i] = [
+		CC_VOID,
+		CC_WALL_TOP_CAP,
+		CC_WALL_BRICK_UPPER, CC_WALL_BRICK_UPPER_L, CC_WALL_BRICK_UPPER_R,
+		CC_WALL_BRICK_LOWER, CC_WALL_BRICK_LOWER_L, CC_WALL_BRICK_LOWER_R,
+		CC_WALL_LEFT, CC_WALL_RIGHT, CC_WALL_BOTTOM,
+		CC_CORNER_NW, CC_CORNER_NE, CC_CORNER_SW, CC_CORNER_SE,
+		CC_CORNER_OUTER_SW, CC_CORNER_OUTER_SE,
+		CC_ARCH_L_TOP, CC_ARCH_L_BOT, CC_ARCH_R_TOP, CC_ARCH_R_BOT,
+		CC_ANGEL_L_TOP, CC_ANGEL_R_TOP, CC_ANGEL_L_BOT, CC_ANGEL_R_BOT,
+		CC_URN_TOP, CC_URN_BOT,
+		CC_TABLET_L_TOP, CC_TABLET_R_TOP, CC_TABLET_L_BOT, CC_TABLET_R_BOT,
+		CC_OSSUARY_TL, CC_OSSUARY_TC, CC_OSSUARY_TR,
+		CC_OSSUARY_BL, CC_OSSUARY_BC, CC_OSSUARY_BR,
+	]
+
+	for y in range(21):
+		for x in range(20):
+			var coord := Vector2i(x, y)
+			cc.create_tile(coord)
+			if solid_cc_tiles.has(coord):
+				var td: TileData = cc.get_tile_data(coord, 0)
+				if td:
+					td.add_collision_polygon(0)
+					td.set_collision_polygon_points(0, 0, full_box)
+
+	var water := TileSetAtlasSource.new()
+	water.resource_name = "WaterCoastsAtlas"
+	water.texture = WATER_COAST_TEX
+	water.texture_region_size = Vector2i(ATLAS_TILE_SIZE, ATLAS_TILE_SIZE)
+	_water_source_id = ts.add_source(water, 4)
+	for y in range(28):
+		for x in range(22):
+			var wcoord := Vector2i(x, y)
+			water.create_tile(wcoord)
+			if x <= 2 and y <= 2:
+				var wtd: TileData = water.get_tile_data(wcoord, 0)
+				if wtd:
+					wtd.add_collision_polygon(0)
+					wtd.set_collision_polygon_points(0, 0, full_box)
+
+	var wall_cracks := TileSetAtlasSource.new()
+	wall_cracks.resource_name = "WallCracksAtlas"
+	wall_cracks.texture = WALL_CRACKS_TEX
+	wall_cracks.texture_region_size = Vector2i(ATLAS_TILE_SIZE, ATLAS_TILE_SIZE)
+	_wall_cracks_source_id = ts.add_source(wall_cracks, 5)
+	for y in range(32):
+		for x in range(8):
+			wall_cracks.create_tile(Vector2i(x, y))
+
+	_atlas_source_id = _active_source_id()
 	_runtime_tileset = ts
 	return ts
 
@@ -189,10 +470,11 @@ func clear_dungeon() -> void:
 	_walkable.clear()
 	_torch_tiles.clear()
 
-func generate_dungeon(room_count: int = 7) -> Dictionary:
+func generate_dungeon(room_count: int = 7, level: int = 1) -> Dictionary:
+	_current_level = clampi(level, 1, MAX_LEVEL)
 	clear_dungeon()
 	rng.randomize()
-	_build_random_graph(clampi(room_count, 6, 9))
+	_build_random_graph(clampi(room_count, 6, 19))
 
 	_paint_all_tiles()
 	_populate_all_rooms()
@@ -200,10 +482,12 @@ func generate_dungeon(room_count: int = 7) -> Dictionary:
 	var start_room: Dictionary = rooms[Vector2i.ZERO]
 	var total_enemies := _count_all_enemies()
 	var info := {
+		"level": _current_level,
 		"room_count": rooms.size(),
 		"combat_room_count": _count_combat_rooms(),
 		"enemy_count": total_enemies,
 		"spawn_pos": start_room["center_world"],
+		"start_room_name": start_room["name"],
 		"rooms": rooms,
 		"corridors": corridors,
 	}
@@ -260,6 +544,12 @@ func _build_random_graph(target_rooms: int) -> void:
 		if c != Vector2i.ZERO and c != boss_cell and adj[c].size() == 1:
 			vault_cell = c
 			break
+	if vault_cell == Vector2i(999, 999):
+		var best_deg := 999
+		for c in occupied:
+			if c != Vector2i.ZERO and c != boss_cell and adj[c].size() < best_deg:
+				best_deg = adj[c].size()
+				vault_cell = c
 
 	var combat_kinds := [RoomKind.EMBER, RoomKind.PILLAR_HALL, RoomKind.BARRACKS]
 	var kind_idx := 0
@@ -295,10 +585,12 @@ func _make_room_data(grid_pos: Vector2i, kind: RoomKind, depth: int) -> Dictiona
 	var iy0 := center_tile.y - half_h
 	var iy1 := center_tile.y + half_h
 
+	var display_names: Dictionary = _get_room_display_names(_current_level)
 	return {
 		"grid": grid_pos,
 		"kind": kind,
-		"name": ROOM_DISPLAY_NAMES[kind],
+		"name": display_names[kind],
+		"level": _current_level,
 		"depth": depth,
 		"half_w": half_w,
 		"half_h": half_h,
@@ -337,6 +629,7 @@ func _connect_rooms(a: Vector2i, b: Vector2i) -> void:
 func _paint_all_tiles() -> void:
 	if not _ground_layer:
 		return
+	_atlas_source_id = _active_source_id()
 
 	# Pass 1: Carve all room floors and corridor floors
 	for g in rooms.keys():
@@ -357,20 +650,43 @@ func _paint_all_tiles() -> void:
 	for corr in corridors:
 		_paint_corridor_walls(rooms[corr["a"]], rooms[corr["b"]])
 
-	# Pass 3: Spawn animated wall torches from PNG/fire_animation.png
+	# Pass 3: Spawn wall torch FX / warm glow
 	if _lights_root:
 		for tpos in _torch_tiles.keys():
-			var torch_fx: DungeonFx = DUNGEON_FX_SCRIPT.new()
-			torch_fx.kind = DungeonFx.FxKind.WALL_TORCH
-			torch_fx.position = Vector2(tpos.x * TILE_SIZE + 32.0, tpos.y * TILE_SIZE + 28.0)
-			_lights_root.add_child(torch_fx)
+			if _is_creepy_crypt_level():
+				var torch_fx: DungeonFx = DUNGEON_FX_SCRIPT.new()
+				torch_fx.kind = DungeonFx.FxKind.WALL_TORCH
+				torch_fx.creepy_crypt_style = true
+				torch_fx.position = Vector2(tpos.x * TILE_SIZE + 32.0, tpos.y * TILE_SIZE + 32.0)
+				_lights_root.add_child(torch_fx)
+				var glow: TorchGlow = TORCH_GLOW_SCRIPT.new()
+				glow.position = Vector2(tpos.x * TILE_SIZE + 32.0, tpos.y * TILE_SIZE + 24.0)
+				_lights_root.add_child(glow)
+			elif _is_fire_zone_level():
+				var glow: TorchGlow = TORCH_GLOW_SCRIPT.new()
+				glow.position = Vector2(tpos.x * TILE_SIZE + 32.0, tpos.y * TILE_SIZE + 24.0)
+				_lights_root.add_child(glow)
+			else:
+				var torch_fx: DungeonFx = DUNGEON_FX_SCRIPT.new()
+				torch_fx.kind = DungeonFx.FxKind.WALL_TORCH
+				torch_fx.position = Vector2(tpos.x * TILE_SIZE + 32.0, tpos.y * TILE_SIZE + 28.0)
+				_lights_root.add_child(torch_fx)
 
+	var layer_tint: Color = LEVEL_LAYER_TINTS.get(_current_level, Color.WHITE)
+	_ground_layer.modulate = layer_tint
 	_ground_layer.update_internals()
 	if _decor_layer:
+		_decor_layer.modulate = layer_tint
 		_decor_layer.update_internals()
 
 func _set_walkable_floor(tile: Vector2i, is_top_edge: bool) -> void:
 	_walkable[tile] = true
+	if _is_creepy_crypt_level():
+		_ground_layer.set_cell(tile, _atlas_source_id, CC_FLOOR_MAIN)
+		return
+	if _is_fire_zone_level():
+		_ground_layer.set_cell(tile, _atlas_source_id, FZ_FLOOR_MAIN)
+		return
 	var chosen := FLOOR_TOP_EDGE if is_top_edge else FLOOR_MAIN
 	_ground_layer.set_cell(tile, _atlas_source_id, chosen)
 
@@ -382,6 +698,54 @@ func _paint_room_floor_texture(r: Dictionary) -> void:
 	var cx: int = r["center_tile"].x
 	var cy: int = r["center_tile"].y
 	var kind: RoomKind = r["kind"]
+
+	if _is_creepy_crypt_level():
+		var cc_alts: Array[Vector2i] = [
+			Vector2i(3, 2), Vector2i(4, 2), Vector2i(6, 1),
+			Vector2i(8, 2), Vector2i(9, 2),
+		]
+		var patch_count: int = rng.randi_range(9, 15)
+		for _i in range(patch_count):
+			var tx: int = rng.randi_range(ix0 + 1, ix1 - 1)
+			var ty: int = rng.randi_range(iy0 + 1, iy1 - 1)
+			if (kind == RoomKind.BOSS or kind == RoomKind.PILLAR_HALL) and absi(tx - cx) <= 1 and absi(ty - cy) <= 1:
+				continue
+			var ftile: Vector2i = cc_alts[rng.randi_range(0, cc_alts.size() - 1)]
+			_ground_layer.set_cell(Vector2i(tx, ty), _atlas_source_id, ftile)
+
+		# Small rubble cobblestone clusters
+		for _c in range(2):
+			var rx: int = rng.randi_range(ix0 + 2, ix1 - 3)
+			var ry: int = rng.randi_range(iy0 + 1, iy1 - 2)
+			if (kind == RoomKind.BOSS or kind == RoomKind.PILLAR_HALL or kind == RoomKind.ENTRANCE) and absi(rx - cx) <= 2 and absi(ry - cy) <= 2:
+				continue
+			_ground_layer.set_cell(Vector2i(rx, ry), _atlas_source_id, Vector2i(6, 1))
+			_ground_layer.set_cell(Vector2i(rx + 1, ry), _atlas_source_id, Vector2i(8, 2))
+		return
+
+	if _is_fire_zone_level():
+		var fz_alts: Array[Vector2i] = [
+			Vector2i(9, 8), Vector2i(11, 8), Vector2i(12, 8),
+			Vector2i(9, 9), Vector2i(10, 9), Vector2i(11, 9), Vector2i(12, 9),
+		]
+		var patch_count: int = rng.randi_range(8, 13)
+		for _i in range(patch_count):
+			var tx: int = rng.randi_range(ix0 + 1, ix1 - 1)
+			var ty: int = rng.randi_range(iy0 + 1, iy1 - 1)
+			var ftile: Vector2i = fz_alts[rng.randi_range(0, fz_alts.size() - 1)]
+			_ground_layer.set_cell(Vector2i(tx, ty), _atlas_source_id, ftile)
+
+		# 2x2 floor craters/cracks from Dungeon tileset.png (cols 7-8, rows 10-11)
+		for _c in range(2):
+			var kx: int = rng.randi_range(ix0 + 2, ix1 - 3)
+			var ky: int = rng.randi_range(iy0 + 1, iy1 - 2)
+			if (kind == RoomKind.BOSS or kind == RoomKind.PILLAR_HALL or kind == RoomKind.ENTRANCE) and absi(kx - cx) <= 2 and absi(ky - cy) <= 2:
+				continue
+			_ground_layer.set_cell(Vector2i(kx, ky), _atlas_source_id, Vector2i(7, 10))
+			_ground_layer.set_cell(Vector2i(kx + 1, ky), _atlas_source_id, Vector2i(8, 10))
+			_ground_layer.set_cell(Vector2i(kx, ky + 1), _atlas_source_id, Vector2i(7, 11))
+			_ground_layer.set_cell(Vector2i(kx + 1, ky + 1), _atlas_source_id, Vector2i(8, 11))
+		return
 
 	var brick_choices: Array[Vector2i] = [FLOOR_BRICK_A, FLOOR_BRICK_B, FLOOR_BRICK_C, FLOOR_BRICK_D]
 
@@ -433,6 +797,33 @@ func _paint_room_dais(r: Dictionary) -> void:
 	if not _decor_layer:
 		return
 	var kind: RoomKind = r["kind"]
+	if _is_creepy_crypt_level():
+		if kind != RoomKind.BOSS and kind != RoomKind.PILLAR_HALL:
+			return
+		var c: Vector2i = r["center_tile"]
+		for y in range(c.y - 1, c.y + 2):
+			for x in range(c.x - 1, c.x + 2):
+				var lx := x - (c.x - 1)
+				var ly := y - (c.y - 1)
+				_decor_layer.set_cell(Vector2i(x, y), _atlas_source_id, Vector2i(lx, ly))
+		return
+
+	if _is_fire_zone_level():
+		if kind != RoomKind.BOSS and kind != RoomKind.PILLAR_HALL:
+			return
+		var c: Vector2i = r["center_tile"]
+		for y in range(c.y - 1, c.y + 2):
+			for x in range(c.x - 1, c.x + 2):
+				var tile := FZ_DAIS_C
+				if y == c.y - 1:
+					tile = FZ_DAIS_TL if x == c.x - 1 else (FZ_DAIS_TR if x == c.x + 1 else FZ_DAIS_T)
+				elif y == c.y + 1:
+					tile = FZ_DAIS_BL if x == c.x - 1 else (FZ_DAIS_BR if x == c.x + 1 else FZ_DAIS_B)
+				else:
+					tile = FZ_DAIS_L if x == c.x - 1 else (FZ_DAIS_R if x == c.x + 1 else FZ_GRATE)
+				_decor_layer.set_cell(Vector2i(x, y), _atlas_source_id, tile)
+		return
+
 	if kind != RoomKind.BOSS:
 		return
 	var c: Vector2i = r["center_tile"]
@@ -463,8 +854,15 @@ func _carve_corridor_floor(ra: Dictionary, rb: Dictionary) -> void:
 			for dx in [-1, 0, 1]:
 				var t := Vector2i(ca.x + dx, y)
 				_walkable[t] = true
-				var f := DOOR_THRESHOLD if (y == y_start or y >= y_end - 1) else (FLOOR_BRICK_A if dx == 0 else FLOOR_MAIN)
-				_ground_layer.set_cell(t, _atlas_source_id, f)
+				if _is_creepy_crypt_level():
+					var f := Vector2i(3, 2) if (y == y_start or y >= y_end - 1) else CC_FLOOR_MAIN
+					_ground_layer.set_cell(t, _atlas_source_id, f)
+				elif _is_fire_zone_level():
+					var f := FZ_STAIRS if (y == y_start or y >= y_end - 1) else FZ_FLOOR_MAIN
+					_ground_layer.set_cell(t, _atlas_source_id, f)
+				else:
+					var f := DOOR_THRESHOLD if (y == y_start or y >= y_end - 1) else (FLOOR_BRICK_A if dx == 0 else FLOOR_MAIN)
+					_ground_layer.set_cell(t, _atlas_source_id, f)
 	else:
 		var left_r := ra if ca.x < cb.x else rb
 		var right_r := rb if ca.x < cb.x else ra
@@ -474,8 +872,13 @@ func _carve_corridor_floor(ra: Dictionary, rb: Dictionary) -> void:
 			for dy in [-1, 0, 1]:
 				var t := Vector2i(x, ca.y + dy)
 				_walkable[t] = true
-				var f := FLOOR_TOP_EDGE if dy == -1 else (DOOR_THRESHOLD if (x == x_start or x == x_end) else (FLOOR_BRICK_B if dy == 0 else FLOOR_MAIN))
-				_ground_layer.set_cell(t, _atlas_source_id, f)
+				if _is_creepy_crypt_level():
+					_ground_layer.set_cell(t, _atlas_source_id, CC_FLOOR_MAIN)
+				elif _is_fire_zone_level():
+					_ground_layer.set_cell(t, _atlas_source_id, FZ_FLOOR_MAIN)
+				else:
+					var f := FLOOR_TOP_EDGE if dy == -1 else (DOOR_THRESHOLD if (x == x_start or x == x_end) else (FLOOR_BRICK_B if dy == 0 else FLOOR_MAIN))
+					_ground_layer.set_cell(t, _atlas_source_id, f)
 
 func _set_wall_if_solid(tile: Vector2i, atlas_coord: Vector2i) -> void:
 	if _walkable.has(tile):
@@ -483,21 +886,47 @@ func _set_wall_if_solid(tile: Vector2i, atlas_coord: Vector2i) -> void:
 	_ground_layer.set_cell(tile, _atlas_source_id, atlas_coord)
 
 func _paint_room_walls(r: Dictionary) -> void:
+	if _is_creepy_crypt_level():
+		_paint_creepy_crypt_room_walls(r)
+		return
+	if _is_fire_zone_level():
+		_paint_fire_zone_room_walls(r)
+		return
+
 	var ix0: int = r["ix0"]
 	var ix1: int = r["ix1"]
 	var iy0: int = r["iy0"]
 	var iy1: int = r["iy1"]
 	var cx: int = r["center_tile"].x
 	var cy: int = r["center_tile"].y
+	var kind: RoomKind = r["kind"]
 
-	# Top wall (2 tiles high) with animated wall torches
+	# Top wall (2 tiles high) with animated wall torches, sealed doors, alcoves, and cracks
 	for x in range(ix0, ix1 + 1):
-		_set_wall_if_solid(Vector2i(x, iy0 - 2), WALL_TOP_UPPER)
-		_set_wall_if_solid(Vector2i(x, iy0 - 1), WALL_TOP_LOWER)
+		var upper: Vector2i = WALL_TOP_UPPER
+		var lower: Vector2i = WALL_TOP_LOWER
 		var offset: int = absi(x - cx)
-		var is_torch: bool = (offset == 3 or offset == 6) and (x >= ix0 + 1 and x <= ix1 - 1)
-		if r["doors"]["N"] and absi(x - cx) <= 2:
-			is_torch = false
+		var near_north_door: bool = r["doors"]["N"] and offset <= 2
+		var inner_x: bool = (x >= ix0 + 1 and x <= ix1 - 1)
+		var is_torch: bool = (offset == 3 or offset == 6) and inner_x and not near_north_door
+		var has_feature := false
+
+		if inner_x and not near_north_door and not is_torch:
+			if not r["doors"]["N"] and (kind == RoomKind.BOSS or kind == RoomKind.VAULT or kind == RoomKind.BARRACKS) and (x == cx or x == cx + 1):
+				has_feature = true
+				if kind == RoomKind.BARRACKS:
+					upper = WF_GATE_DOOR_TL if x == cx else WF_GATE_DOOR_TR
+					lower = WF_GATE_DOOR_BL if x == cx else WF_GATE_DOOR_BR
+				else:
+					upper = WF_WOOD_DOOR_TL if x == cx else WF_WOOD_DOOR_TR
+					lower = WF_WOOD_DOOR_BL if x == cx else WF_WOOD_DOOR_BR
+			elif offset == 4 and (kind == RoomKind.BARRACKS or kind == RoomKind.PILLAR_HALL or kind == RoomKind.VAULT or kind == RoomKind.BOSS):
+				has_feature = true
+				upper = WF_ALCOVE_TOP
+				lower = WF_ALCOVE_BOT
+
+		_set_wall_if_solid(Vector2i(x, iy0 - 2), upper)
+		_set_wall_if_solid(Vector2i(x, iy0 - 1), lower)
 		if is_torch and not _walkable.has(Vector2i(x, iy0 - 1)):
 			_torch_tiles[Vector2i(x, iy0 - 1)] = true
 
@@ -531,28 +960,191 @@ func _paint_room_walls(r: Dictionary) -> void:
 	_set_wall_if_solid(Vector2i(ix0 - 1, iy1 + 1), CORNER_SW)
 	_set_wall_if_solid(Vector2i(ix1 + 1, iy1 + 1), CORNER_SE)
 
+func _paint_fire_zone_room_walls(r: Dictionary) -> void:
+	var ix0: int = r["ix0"]
+	var ix1: int = r["ix1"]
+	var iy0: int = r["iy0"]
+	var iy1: int = r["iy1"]
+	var cx: int = r["center_tile"].x
+	var kind: RoomKind = r["kind"]
+
+	for x in range(ix0, ix1 + 1):
+		var offset: int = absi(x - cx)
+		var upper: Vector2i = FZ_WALL_TOP_UPPER_ALT if (x % 2 == 0) else FZ_WALL_TOP_UPPER
+		var lower: Vector2i = FZ_WALL_TOP_LOWER_ALT if (x % 3 == 0) else FZ_WALL_TOP_LOWER
+		var near_north_door: bool = r["doors"]["N"] and offset <= 2
+		var inner_x: bool = (x >= ix0 + 1 and x <= ix1 - 1)
+
+		if inner_x and not near_north_door:
+			if not r["doors"]["N"] and (kind == RoomKind.VAULT or kind == RoomKind.BOSS) and absi(x - cx) <= 1:
+				if x == cx - 1:
+					upper = FZ_GOLD_DOOR_TL
+					lower = FZ_GOLD_DOOR_BL
+				elif x == cx:
+					upper = FZ_GOLD_DOOR_TC
+					lower = FZ_GOLD_DOOR_BC
+				else:
+					upper = FZ_GOLD_DOOR_TR
+					lower = FZ_GOLD_DOOR_BR
+			elif offset == 3 or offset == 6:
+				upper = FZ_WALL_FIRE_TOP
+				lower = FZ_WALL_FIRE_BOT
+				if not _walkable.has(Vector2i(x, iy0 - 1)):
+					_torch_tiles[Vector2i(x, iy0 - 1)] = true
+			elif offset == 4:
+				var use_red := (_current_level == 3) or (kind == RoomKind.BOSS)
+				upper = FZ_WALL_BANNER_RED_TOP if use_red else FZ_WALL_BANNER_BLUE_TOP
+				lower = FZ_WALL_BANNER_RED_BOT if use_red else FZ_WALL_BANNER_BLUE_BOT
+			elif offset == 1 and not r["doors"]["N"]:
+				upper = FZ_WALL_GRATE_TOP
+				lower = FZ_WALL_GRATE_BOT
+			elif offset == 7:
+				upper = FZ_WALL_ALCOVE_TOP
+				lower = FZ_WALL_ALCOVE_BOT
+
+		_set_wall_if_solid(Vector2i(x, iy0 - 2), upper)
+		_set_wall_if_solid(Vector2i(x, iy0 - 1), lower)
+
+	if r["doors"]["N"]:
+		_set_wall_if_solid(Vector2i(cx - 2, iy0 - 2), FZ_ARCH_UPPER)
+		_set_wall_if_solid(Vector2i(cx - 2, iy0 - 1), FZ_ARCH_LOWER)
+		_set_wall_if_solid(Vector2i(cx + 2, iy0 - 2), FZ_ARCH_UPPER)
+		_set_wall_if_solid(Vector2i(cx + 2, iy0 - 1), FZ_ARCH_LOWER)
+
+	for x in range(ix0, ix1 + 1):
+		_set_wall_if_solid(Vector2i(x, iy1 + 1), FZ_WALL_BOTTOM_CAP)
+		_set_wall_if_solid(Vector2i(x, iy1 + 2), FZ_WALL_BOTTOM_FACE)
+
+	for y in range(iy0 - 1, iy1 + 1):
+		_set_wall_if_solid(Vector2i(ix0 - 1, y), FZ_WALL_LEFT)
+		_set_wall_if_solid(Vector2i(ix1 + 1, y), FZ_WALL_RIGHT)
+
+	_set_wall_if_solid(Vector2i(ix0 - 1, iy0 - 2), FZ_CORNER_NW)
+	_set_wall_if_solid(Vector2i(ix1 + 1, iy0 - 2), FZ_CORNER_NE)
+	_set_wall_if_solid(Vector2i(ix0 - 1, iy1 + 1), FZ_CORNER_SW)
+	_set_wall_if_solid(Vector2i(ix1 + 1, iy1 + 1), FZ_CORNER_SE)
+	_set_wall_if_solid(Vector2i(ix0 - 1, iy1 + 2), FZ_WALL_BOTTOM_FACE)
+	_set_wall_if_solid(Vector2i(ix1 + 1, iy1 + 2), FZ_WALL_BOTTOM_FACE)
+
+func _paint_creepy_crypt_room_walls(r: Dictionary) -> void:
+	var ix0: int = r["ix0"]
+	var ix1: int = r["ix1"]
+	var iy0: int = r["iy0"]
+	var iy1: int = r["iy1"]
+	var cx: int = r["center_tile"].x
+	var kind: RoomKind = r["kind"]
+
+	# North wall: 3 tiles high (iy0-3 cap, iy0-2 upper brick, iy0-1 lower brick)
+	for x in range(ix0, ix1 + 1):
+		var offset: int = absi(x - cx)
+		var upper: Vector2i = CC_WALL_BRICK_UPPER_L if (x % 3 == 0) else (CC_WALL_BRICK_UPPER_R if (x % 3 == 1) else CC_WALL_BRICK_UPPER)
+		var lower: Vector2i = CC_WALL_BRICK_LOWER_L if (x % 3 == 0) else (CC_WALL_BRICK_LOWER_R if (x % 3 == 1) else CC_WALL_BRICK_LOWER)
+		var near_north_door: bool = r["doors"]["N"] and offset <= 2
+		var inner_x: bool = (x >= ix0 + 1 and x <= ix1 - 1)
+
+		if inner_x and not near_north_door:
+			if not r["doors"]["N"] and (kind == RoomKind.BOSS or kind == RoomKind.BARRACKS or kind == RoomKind.VAULT) and absi(x - cx) <= 1:
+				if x == cx - 1:
+					upper = CC_OSSUARY_TL
+					lower = CC_OSSUARY_BL
+				elif x == cx:
+					upper = CC_OSSUARY_TC
+					lower = CC_OSSUARY_BC
+				else:
+					upper = CC_OSSUARY_TR
+					lower = CC_OSSUARY_BR
+			elif x == cx - 5:
+				upper = CC_ANGEL_L_TOP
+				lower = CC_ANGEL_L_BOT
+			elif x == cx - 4:
+				upper = CC_ANGEL_R_TOP
+				lower = CC_ANGEL_R_BOT
+			elif x == cx + 4:
+				upper = CC_TABLET_L_TOP
+				lower = CC_TABLET_L_BOT
+			elif x == cx + 5:
+				upper = CC_TABLET_R_TOP
+				lower = CC_TABLET_R_BOT
+			elif offset == 7:
+				upper = CC_URN_TOP
+				lower = CC_URN_BOT
+
+		_set_wall_if_solid(Vector2i(x, iy0 - 3), CC_WALL_TOP_CAP)
+		_set_wall_if_solid(Vector2i(x, iy0 - 2), upper)
+		_set_wall_if_solid(Vector2i(x, iy0 - 1), lower)
+
+		if inner_x and not near_north_door and (offset == 3 or offset == 6):
+			if not _walkable.has(Vector2i(x, iy0 - 1)):
+				_torch_tiles[Vector2i(x, iy0 - 1)] = true
+
+	if r["doors"]["N"]:
+		_set_wall_if_solid(Vector2i(cx - 2, iy0 - 2), CC_ARCH_L_TOP)
+		_set_wall_if_solid(Vector2i(cx - 2, iy0 - 1), CC_ARCH_L_BOT)
+		_set_wall_if_solid(Vector2i(cx + 2, iy0 - 2), CC_ARCH_R_TOP)
+		_set_wall_if_solid(Vector2i(cx + 2, iy0 - 1), CC_ARCH_R_BOT)
+
+	# South wall
+	for x in range(ix0, ix1 + 1):
+		_set_wall_if_solid(Vector2i(x, iy1 + 1), CC_WALL_BOTTOM)
+
+	# West & East walls
+	for y in range(iy0 - 2, iy1 + 1):
+		_set_wall_if_solid(Vector2i(ix0 - 1, y), CC_WALL_LEFT)
+		_set_wall_if_solid(Vector2i(ix1 + 1, y), CC_WALL_RIGHT)
+
+	# Corners
+	_set_wall_if_solid(Vector2i(ix0 - 1, iy0 - 3), CC_CORNER_NW)
+	_set_wall_if_solid(Vector2i(ix1 + 1, iy0 - 3), CC_CORNER_NE)
+	_set_wall_if_solid(Vector2i(ix0 - 1, iy1 + 1), CC_CORNER_SW)
+	_set_wall_if_solid(Vector2i(ix1 + 1, iy1 + 1), CC_CORNER_SE)
+
 func _paint_corridor_walls(ra: Dictionary, rb: Dictionary) -> void:
 	var ca: Vector2i = ra["center_tile"]
 	var cb: Vector2i = rb["center_tile"]
+	var is_fz := _is_fire_zone_level()
+	var is_cc := _is_creepy_crypt_level()
 	if ca.x == cb.x:
 		var top_r := ra if ca.y < cb.y else rb
 		var bot_r := rb if ca.y < cb.y else ra
 		var y_start: int = top_r["iy1"] + 1
 		var y_end: int = bot_r["iy0"] - 1
-		for y in range(y_start + 1, y_end - 1):
-			_set_wall_if_solid(Vector2i(ca.x - 2, y), WALL_LEFT)
-			_set_wall_if_solid(Vector2i(ca.x + 2, y), WALL_RIGHT)
-		_set_wall_if_solid(Vector2i(ca.x - 2, y_start), CORNER_INNER)
-		_set_wall_if_solid(Vector2i(ca.x + 2, y_start), CORNER_INNER)
+		if is_cc:
+			for y in range(y_start + 1, y_end):
+				_set_wall_if_solid(Vector2i(ca.x - 2, y), CC_WALL_LEFT)
+				_set_wall_if_solid(Vector2i(ca.x + 2, y), CC_WALL_RIGHT)
+			_set_wall_if_solid(Vector2i(ca.x - 2, y_start), CC_CORNER_OUTER_SW)
+			_set_wall_if_solid(Vector2i(ca.x + 2, y_start), CC_CORNER_OUTER_SE)
+		elif is_fz:
+			for y in range(y_start, y_end):
+				_set_wall_if_solid(Vector2i(ca.x - 2, y), FZ_WALL_LEFT)
+				_set_wall_if_solid(Vector2i(ca.x + 2, y), FZ_WALL_RIGHT)
+		else:
+			for y in range(y_start + 1, y_end - 1):
+				_set_wall_if_solid(Vector2i(ca.x - 2, y), WALL_LEFT)
+				_set_wall_if_solid(Vector2i(ca.x + 2, y), WALL_RIGHT)
+			_set_wall_if_solid(Vector2i(ca.x - 2, y_start), CORNER_INNER)
+			_set_wall_if_solid(Vector2i(ca.x + 2, y_start), CORNER_INNER)
 	else:
 		var left_r := ra if ca.x < cb.x else rb
 		var right_r := rb if ca.x < cb.x else ra
 		var x_start: int = left_r["ix1"] + 1
 		var x_end: int = right_r["ix0"] - 1
-		for x in range(x_start + 1, x_end):
-			_set_wall_if_solid(Vector2i(x, ca.y - 3), WALL_TOP_UPPER)
-			_set_wall_if_solid(Vector2i(x, ca.y - 2), WALL_TOP_LOWER)
-			_set_wall_if_solid(Vector2i(x, ca.y + 2), WALL_BOTTOM)
+		if is_cc:
+			for x in range(x_start, x_end + 1):
+				_set_wall_if_solid(Vector2i(x, ca.y - 3), CC_WALL_TOP_CAP)
+				_set_wall_if_solid(Vector2i(x, ca.y - 2), CC_WALL_BRICK_LOWER)
+				_set_wall_if_solid(Vector2i(x, ca.y + 2), CC_WALL_BOTTOM)
+		elif is_fz:
+			for x in range(x_start, x_end + 1):
+				_set_wall_if_solid(Vector2i(x, ca.y - 3), FZ_WALL_TOP_UPPER)
+				_set_wall_if_solid(Vector2i(x, ca.y - 2), FZ_WALL_TOP_LOWER)
+				_set_wall_if_solid(Vector2i(x, ca.y + 2), FZ_WALL_BOTTOM_CAP)
+				_set_wall_if_solid(Vector2i(x, ca.y + 3), FZ_WALL_BOTTOM_FACE)
+		else:
+			for x in range(x_start + 1, x_end):
+				_set_wall_if_solid(Vector2i(x, ca.y - 3), WALL_TOP_UPPER)
+				_set_wall_if_solid(Vector2i(x, ca.y - 2), WALL_TOP_LOWER)
+				_set_wall_if_solid(Vector2i(x, ca.y + 2), WALL_BOTTOM)
 
 # ==============================================================================
 # ROOM PROPS, CHESTS, BARRIERS, TRIGGERS & ENEMIES
@@ -570,6 +1162,30 @@ func _populate_all_rooms() -> void:
 		_spawn_room_enemies(r, group_name)
 		_spawn_room_controller_and_barriers(r, group_name, room_idx)
 
+	if _current_level >= 2:
+		var corr_idx := 0
+		for corr in corridors:
+			if corr_idx % 2 == 0:
+				var ra: Dictionary = rooms[corr["a"]]
+				var rb: Dictionary = rooms[corr["b"]]
+				var ca: Vector2i = ra["center_tile"]
+				var cb: Vector2i = rb["center_tile"]
+				if ca.x == cb.x:
+					var top_r := ra if ca.y < cb.y else rb
+					var bot_r := rb if ca.y < cb.y else ra
+					var y_start: int = top_r["iy1"] + 1
+					var y_end: int = bot_r["iy0"] - 1
+					if y_end - y_start >= 3:
+						_spawn_trap(Vector2i(ca.x, (y_start + y_end) / 2), corr_idx % 3)
+				else:
+					var left_r := ra if ca.x < cb.x else rb
+					var right_r := rb if ca.x < cb.x else ra
+					var x_start: int = left_r["ix1"] + 1
+					var x_end: int = right_r["ix0"] - 1
+					if x_end - x_start >= 3:
+						_spawn_trap(Vector2i((x_start + x_end) / 2, ca.y), corr_idx % 3)
+			corr_idx += 1
+
 func _tile_to_world(tile: Vector2i) -> Vector2:
 	return Vector2(tile.x * TILE_SIZE + 32.0, tile.y * TILE_SIZE + 40.0)
 
@@ -577,6 +1193,8 @@ func _spawn_prop(tile: Vector2i, prop_type: DungeonProp.PropType, offset: Vector
 	if not _props_root:
 		return
 	var p := PROP_SCENE.instantiate() as DungeonProp
+	p.fire_zone_style = _is_fire_zone_level()
+	p.creepy_crypt_style = _is_creepy_crypt_level()
 	p.prop_type = prop_type
 	p.position = _tile_to_world(tile) + offset
 	_props_root.add_child(p)
@@ -585,6 +1203,7 @@ func _spawn_chest(r: Dictionary, tile: Vector2i, locked: bool, reward_type: Stri
 	if not _props_root:
 		return
 	var chest := CHEST_SCENE.instantiate() as DungeonChest
+	chest.creepy_crypt_style = _is_creepy_crypt_level()
 	chest.position = _tile_to_world(tile)
 	chest.reward_type = reward_type
 	chest.set_locked(locked)
@@ -596,13 +1215,16 @@ func _spawn_fx(tile: Vector2i, fx_kind: DungeonFx.FxKind, offset: Vector2 = Vect
 		return
 	var fx: DungeonFx = DUNGEON_FX_SCRIPT.new()
 	fx.kind = fx_kind
+	fx.creepy_crypt_style = _is_creepy_crypt_level()
 	fx.position = _tile_to_world(tile) + offset
 	_props_root.add_child(fx)
 
-func _spawn_trap(tile: Vector2i) -> void:
+func _spawn_trap(tile: Vector2i, trap_col_override: int = -1) -> void:
 	if not _lights_root:
 		return
 	var trap: DungeonTrap = DUNGEON_TRAP_SCRIPT.new()
+	trap.fire_zone_style = _is_fire_zone_level() or _is_creepy_crypt_level()
+	trap.trap_col = trap_col_override if trap_col_override >= 0 else rng.randi_range(0, 2)
 	trap.position = Vector2(tile.x * TILE_SIZE + 32.0, tile.y * TILE_SIZE + 32.0)
 	_lights_root.add_child(trap)
 
@@ -614,6 +1236,8 @@ func _spawn_room_props(r: Dictionary) -> void:
 	var iy0: int = r["iy0"]
 	var iy1: int = r["iy1"]
 	var kind: RoomKind = r["kind"]
+	var is_cc := _is_creepy_crypt_level()
+	var is_classic := (not is_cc) and (not _is_fire_zone_level())
 
 	match kind:
 		RoomKind.ENTRANCE:
@@ -628,6 +1252,11 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_prop(Vector2i(cx + 5, cy - 2), DungeonProp.PropType.PILLAR)
 			_spawn_chest(r, Vector2i(ix1, iy0), false, "damage")
 			_spawn_prop(Vector2i(ix1, iy1), DungeonProp.PropType.SACKS, Vector2(-12, 0))
+			if is_classic:
+				_spawn_prop(Vector2i(cx - 5, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
+				_spawn_prop(Vector2i(cx + 5, iy0 - 1), DungeonProp.PropType.WALL_LADDER)
+				if not r["doors"]["N"]:
+					_spawn_prop(Vector2i(cx + 2, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
 
 			_spawn_fx(Vector2i(cx - 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
 			_spawn_fx(Vector2i(cx + 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
@@ -641,10 +1270,15 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_prop(Vector2i(cx + 5, cy + 2), DungeonProp.PropType.PILLAR)
 			_spawn_prop(Vector2i(ix0, iy0), DungeonProp.PropType.BARREL)
 			_spawn_prop(Vector2i(ix1, iy1), DungeonProp.PropType.CRATE)
+			if is_classic:
+				_spawn_prop(Vector2i(cx - 5, iy0 - 1), DungeonProp.PropType.WALL_LADDER)
+				_spawn_prop(Vector2i(cx + 5, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
 			_spawn_fx(Vector2i(ix0 + 1, iy0), DungeonFx.FxKind.BRAZIER_LARGE)
 			_spawn_fx(Vector2i(ix1 - 1, iy1), DungeonFx.FxKind.BRAZIER_LARGE)
-			_spawn_trap(Vector2i(cx - 3, cy))
-			_spawn_trap(Vector2i(cx + 3, cy))
+			_spawn_trap(Vector2i(cx - 3, cy), 0)
+			_spawn_trap(Vector2i(cx + 3, cy), 2)
+			if _current_level >= 2:
+				_spawn_trap(Vector2i(cx, cy), 1)
 
 		RoomKind.PILLAR_HALL:
 			_spawn_prop(Vector2i(cx - 5, cy - 2), DungeonProp.PropType.PILLAR)
@@ -655,12 +1289,17 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_prop(Vector2i(ix0, iy0 + 1), DungeonProp.PropType.BARREL)
 			_spawn_prop(Vector2i(ix1, iy0), DungeonProp.PropType.CRATE)
 			_spawn_prop(Vector2i(ix1, iy0 + 1), DungeonProp.PropType.BARREL)
+			if is_classic:
+				_spawn_prop(Vector2i(cx - 5, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
+				_spawn_prop(Vector2i(cx + 5, iy0 - 1), DungeonProp.PropType.WALL_LADDER)
+			_spawn_prop(Vector2i(cx - 4, iy0), DungeonProp.PropType.LEVER)
 			_spawn_chest(r, Vector2i(cx - 1, iy0), true, "heart")
 			_spawn_chest(r, Vector2i(cx + 1, iy0), true, "auto")
 			_spawn_fx(Vector2i(cx - 3, iy0), DungeonFx.FxKind.BRAZIER_LARGE)
 			_spawn_fx(Vector2i(cx + 3, iy0), DungeonFx.FxKind.BRAZIER_LARGE)
-			_spawn_trap(Vector2i(cx - 2, cy))
-			_spawn_trap(Vector2i(cx + 2, cy))
+			_spawn_trap(Vector2i(cx - 2, cy), 0)
+			_spawn_trap(Vector2i(cx + 2, cy), 2)
+			_spawn_trap(Vector2i(cx - 3, cy + 2), 1)
 
 		RoomKind.VAULT:
 			_spawn_prop(Vector2i(ix0, iy0), DungeonProp.PropType.CRATE_STACK)
@@ -670,10 +1309,16 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_prop(Vector2i(ix1 - 1, iy1), DungeonProp.PropType.GOLD_PILE)
 			_spawn_prop(Vector2i(ix1, iy1 - 1), DungeonProp.PropType.SACKS, Vector2(-8, 0))
 			_spawn_prop(Vector2i(cx - 1, cy), DungeonProp.PropType.PILLAR_BROKEN)
+			_spawn_prop(Vector2i(ix1 - 1, iy0), DungeonProp.PropType.LEVER)
+			if is_classic and not r["doors"]["N"]:
+				_spawn_prop(Vector2i(cx - 2, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
+				_spawn_prop(Vector2i(cx + 2, iy0 - 1), DungeonProp.PropType.WALL_LADDER)
 			_spawn_chest(r, Vector2i(cx, iy0), true, "auto")
 			_spawn_fx(Vector2i(cx - 1, iy0), DungeonFx.FxKind.CANDLES_DOUBLE)
 			_spawn_fx(Vector2i(cx + 1, iy0), DungeonFx.FxKind.CANDLES_DOUBLE)
 			_spawn_fx(Vector2i(ix1, iy0), DungeonFx.FxKind.CANDLE_SINGLE)
+			_spawn_trap(Vector2i(cx - 4, cy), 1)
+			_spawn_trap(Vector2i(cx + 4, cy), 2)
 
 		RoomKind.BARRACKS:
 			_spawn_prop(Vector2i(cx - 5, cy - 2), DungeonProp.PropType.PILLAR)
@@ -682,11 +1327,18 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_prop(Vector2i(cx + 5, cy + 2), DungeonProp.PropType.PILLAR)
 			_spawn_prop(Vector2i(ix1, iy0), DungeonProp.PropType.CRATE)
 			_spawn_prop(Vector2i(ix1, iy0 + 1), DungeonProp.PropType.BARREL)
+			if is_classic:
+				_spawn_prop(Vector2i(cx - 5, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
+				_spawn_prop(Vector2i(cx + 5, iy0 - 1), DungeonProp.PropType.WALL_LADDER)
+			_spawn_prop(Vector2i(ix0 + 1, iy0), DungeonProp.PropType.LEVER)
 			_spawn_chest(r, Vector2i(ix1, iy1), true, "heart")
 			_spawn_fx(Vector2i(cx - 3, iy0), DungeonFx.FxKind.BRAZIER_SMALL)
 			_spawn_fx(Vector2i(cx + 3, iy0), DungeonFx.FxKind.BRAZIER_SMALL)
-			_spawn_trap(Vector2i(cx - 3, cy))
-			_spawn_trap(Vector2i(cx + 3, cy))
+			if is_cc:
+				_spawn_fx(Vector2i(cx - 2, iy1), DungeonFx.FxKind.CANDLES_DOUBLE)
+			_spawn_trap(Vector2i(cx - 3, cy), 0)
+			_spawn_trap(Vector2i(cx + 3, cy), 1)
+			_spawn_trap(Vector2i(cx, cy - 1), 2)
 
 		RoomKind.BOSS:
 			_spawn_prop(Vector2i(cx - 5, cy - 2), DungeonProp.PropType.PILLAR)
@@ -695,6 +1347,12 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_prop(Vector2i(cx + 5, cy + 2), DungeonProp.PropType.PILLAR)
 			_spawn_prop(Vector2i(ix0 + 1, iy0), DungeonProp.PropType.GOLD_PILE)
 			_spawn_prop(Vector2i(ix1 - 1, iy0), DungeonProp.PropType.GOLD_PILE)
+			if is_classic:
+				_spawn_prop(Vector2i(cx - 5, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
+				_spawn_prop(Vector2i(cx + 5, iy0 - 1), DungeonProp.PropType.WALL_SHIELD)
+			else:
+				_spawn_prop(Vector2i(cx - 4, iy0), DungeonProp.PropType.IRON_FENCE)
+				_spawn_prop(Vector2i(cx + 4, iy0), DungeonProp.PropType.IRON_FENCE)
 			_spawn_chest(r, Vector2i(cx - 2, iy1), true, "heart")
 			_spawn_chest(r, Vector2i(cx + 2, iy1), true, "damage")
 			_spawn_fx(Vector2i(cx - 3, cy - 2), DungeonFx.FxKind.BRAZIER_LARGE)
@@ -703,8 +1361,10 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_fx(Vector2i(cx + 3, cy + 2), DungeonFx.FxKind.BRAZIER_LARGE)
 			_spawn_fx(Vector2i(cx - 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
 			_spawn_fx(Vector2i(cx + 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
-			_spawn_trap(Vector2i(ix0 + 2, cy - 2))
-			_spawn_trap(Vector2i(ix1 - 2, cy + 2))
+			_spawn_trap(Vector2i(ix0 + 2, cy - 2), 0)
+			_spawn_trap(Vector2i(ix1 - 2, cy + 2), 1)
+			_spawn_trap(Vector2i(ix1 - 2, cy - 2), 2)
+			_spawn_trap(Vector2i(ix0 + 2, cy + 2), 1)
 
 func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 	if not _enemies_root:
@@ -725,38 +1385,96 @@ func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 				{"tile": Vector2i(cx + 3, cy - 1), "type": Enemy.Type.YELLOW_FIGHTER, "boss": false},
 				{"tile": Vector2i(cx, cy + 1), "type": Enemy.Type.MOSS_GOLEM, "boss": false},
 			]
-			if depth >= 2:
+			if depth >= 2 or _current_level >= 2:
 				spawns.append({"tile": Vector2i(cx + 2, cy + 2), "type": Enemy.Type.BARBARIAN, "boss": false})
+			if _current_level >= 3:
+				spawns.append({"tile": Vector2i(cx - 2, cy + 2), "type": Enemy.Type.EYEBAT, "boss": false})
+				spawns.append({"tile": Vector2i(cx, cy - 2), "type": Enemy.Type.YELLOW_FIGHTER, "boss": false})
+			if _current_level >= 4:
+				spawns.append({"tile": Vector2i(cx - 6, cy - 1), "type": Enemy.Type.EYEBAT, "boss": false})
+				spawns.append({"tile": Vector2i(cx + 6, cy + 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false})
+			if _current_level >= 5:
+				spawns.append({"tile": Vector2i(cx - 6, cy + 1), "type": Enemy.Type.BARBARIAN, "boss": false})
+			if _current_level >= 6:
+				spawns.append({"tile": Vector2i(cx + 6, cy - 1), "type": Enemy.Type.EXECUTIONER, "boss": false})
 		RoomKind.PILLAR_HALL:
 			spawns = [
 				{"tile": Vector2i(cx - 3, cy - 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false},
 				{"tile": Vector2i(cx + 3, cy - 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false},
 				{"tile": Vector2i(cx, cy + 1), "type": Enemy.Type.BARBARIAN, "boss": false},
 			]
-			if depth >= 2:
+			if depth >= 2 or _current_level >= 2:
 				spawns.append({"tile": Vector2i(cx - 2, cy + 2), "type": Enemy.Type.RED_HOOD, "boss": false})
+			if _current_level >= 3:
+				spawns.append({"tile": Vector2i(cx + 2, cy + 2), "type": Enemy.Type.BARBARIAN, "boss": false})
+				spawns.append({"tile": Vector2i(cx, cy - 2), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 4:
+				spawns.append({"tile": Vector2i(cx - 6, cy), "type": Enemy.Type.EYEBAT, "boss": false})
+				spawns.append({"tile": Vector2i(cx + 6, cy), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
+			if _current_level >= 5:
+				spawns.append({"tile": Vector2i(cx - 4, cy), "type": Enemy.Type.YELLOW_FIGHTER, "boss": false})
+			if _current_level >= 6:
+				spawns.append({"tile": Vector2i(cx + 4, cy), "type": Enemy.Type.EXECUTIONER, "boss": false})
 		RoomKind.VAULT:
 			spawns = [
 				{"tile": Vector2i(cx + 2, cy - 1), "type": Enemy.Type.RED_HOOD, "boss": false},
 				{"tile": Vector2i(cx + 1, cy + 1), "type": Enemy.Type.BARBARIAN, "boss": false},
 			]
+			if _current_level >= 2:
+				spawns.append({"tile": Vector2i(cx - 3, cy - 1), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 3:
+				spawns.append({"tile": Vector2i(cx - 3, cy + 1), "type": Enemy.Type.YELLOW_FIGHTER, "boss": false})
+			if _current_level >= 4:
+				spawns.append({"tile": Vector2i(cx + 3, cy + 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false})
+				spawns.append({"tile": Vector2i(cx + 1, cy - 2), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 5:
+				spawns.append({"tile": Vector2i(cx - 2, cy - 2), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
+			if _current_level >= 6:
+				spawns.append({"tile": Vector2i(cx + 3, cy - 1), "type": Enemy.Type.EXECUTIONER, "boss": false})
 		RoomKind.BARRACKS:
 			spawns = [
 				{"tile": Vector2i(cx - 2, cy - 1), "type": Enemy.Type.YELLOW_FIGHTER, "boss": false},
 				{"tile": Vector2i(cx + 2, cy + 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false},
 				{"tile": Vector2i(cx - 3, cy + 2), "type": Enemy.Type.RED_HOOD, "boss": false},
 			]
+			if _current_level >= 2:
+				spawns.append({"tile": Vector2i(cx + 2, cy - 1), "type": Enemy.Type.BARBARIAN, "boss": false})
+			if _current_level >= 3:
+				spawns.append({"tile": Vector2i(cx, cy + 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false})
+				spawns.append({"tile": Vector2i(cx - 2, cy - 2), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 4:
+				spawns.append({"tile": Vector2i(cx + 6, cy - 1), "type": Enemy.Type.EYEBAT, "boss": false})
+				spawns.append({"tile": Vector2i(cx - 6, cy + 1), "type": Enemy.Type.EXECUTIONER, "boss": false})
+			if _current_level >= 5:
+				spawns.append({"tile": Vector2i(cx + 6, cy + 1), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
+			if _current_level >= 6:
+				spawns.append({"tile": Vector2i(cx - 6, cy - 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false})
+				spawns.append({"tile": Vector2i(cx + 2, cy - 2), "type": Enemy.Type.EYEBAT, "boss": false})
 		RoomKind.BOSS:
+			var boss_type := Enemy.Type.EYEBAT if (_current_level == 3 or _current_level == 4) else Enemy.Type.EXECUTIONER
 			spawns = [
-				{"tile": Vector2i(cx, cy), "type": Enemy.Type.EXECUTIONER, "boss": true},
+				{"tile": Vector2i(cx, cy), "type": boss_type, "boss": true},
 				{"tile": Vector2i(cx - 3, cy - 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false},
 				{"tile": Vector2i(cx + 3, cy - 1), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false},
 			]
+			if _current_level >= 2:
+				spawns.append({"tile": Vector2i(cx - 2, cy + 2), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 3:
+				spawns.append({"tile": Vector2i(cx + 2, cy + 2), "type": Enemy.Type.BARBARIAN, "boss": false})
+				spawns.append({"tile": Vector2i(cx, cy - 2), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 4:
+				spawns.append({"tile": Vector2i(cx - 6, cy), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
+				spawns.append({"tile": Vector2i(cx + 6, cy), "type": Enemy.Type.ARMORED_KNIGHT, "boss": false})
+			if _current_level >= 5:
+				spawns.append({"tile": Vector2i(cx - 4, cy), "type": Enemy.Type.EYEBAT, "boss": false})
+			if _current_level >= 6:
+				spawns.append({"tile": Vector2i(cx + 4, cy), "type": Enemy.Type.MOSS_GOLEM, "boss": false})
 
 	for s in spawns:
 		var enemy := ENEMY_SCENE.instantiate() as Enemy
 		enemy.enemy_type = s["type"]
 		enemy.is_boss = s["boss"]
+		enemy.stage_level = _current_level
 		enemy.position = _tile_to_world(s["tile"])
 		enemy.add_to_group(group_name)
 		_enemies_root.add_child(enemy)
@@ -772,15 +1490,18 @@ func _spawn_room_controller_and_barriers(r: Dictionary, group_name: StringName, 
 	var cx: float = r["center_world"].x
 	var cy: float = r["center_world"].y
 	var doors: Dictionary = r["doors"]
+	var style: String = "wood" if (r["kind"] == RoomKind.BOSS or r["kind"] == RoomKind.VAULT) else "bars"
+	var theme: int = 2 if _is_creepy_crypt_level() else (1 if _is_fire_zone_level() else 0)
 
 	if doors["N"]:
-		_add_barrier(barriers_holder, "Barrier_N", Vector2(cx, (r["iy0"] - 1) * TILE_SIZE + 32.0), "horizontal")
+		var show_north := (theme == 2) or (theme == 0 and style == "wood")
+		_add_barrier(barriers_holder, "Barrier_N", Vector2(cx, (r["iy0"] - 1) * TILE_SIZE + 32.0), "horizontal", style, theme, true, show_north)
 	if doors["S"]:
-		_add_barrier(barriers_holder, "Barrier_S", Vector2(cx, (r["iy1"] + 1) * TILE_SIZE + 32.0), "horizontal")
+		_add_barrier(barriers_holder, "Barrier_S", Vector2(cx, (r["iy1"] + 1) * TILE_SIZE + 32.0), "horizontal", style, theme, false, false)
 	if doors["W"]:
-		_add_barrier(barriers_holder, "Barrier_W", Vector2((r["ix0"] - 1) * TILE_SIZE + 32.0, cy), "vertical")
+		_add_barrier(barriers_holder, "Barrier_W", Vector2((r["ix0"] - 1) * TILE_SIZE + 32.0, cy), "vertical", style, theme, false, false)
 	if doors["E"]:
-		_add_barrier(barriers_holder, "Barrier_E", Vector2((r["ix1"] + 1) * TILE_SIZE + 32.0, cy), "vertical")
+		_add_barrier(barriers_holder, "Barrier_E", Vector2((r["ix1"] + 1) * TILE_SIZE + 32.0, cy), "vertical", style, theme, false, false)
 
 	var trigger := Area2D.new()
 	trigger.name = "Room_%d_Trigger" % room_idx
@@ -811,11 +1532,15 @@ func _spawn_room_controller_and_barriers(r: Dictionary, group_name: StringName, 
 		room_cleared.emit(rd)
 	)
 
-func _add_barrier(parent: Node2D, bname: String, pos: Vector2, orient: String) -> void:
+func _add_barrier(parent: Node2D, bname: String, pos: Vector2, orient: String, style: String = "bars", theme: int = 0, is_north: bool = false, show_open: bool = false) -> void:
 	var b := StaticBody2D.new()
 	b.name = bname
 	b.set_script(BARRIER_SCRIPT)
 	b.orientation = orient
+	b.door_style = style
+	b.level_theme = theme
+	b.is_north_door = is_north
+	b.always_show_frame = show_open
 	b.position = pos
 	parent.add_child(b)
 
@@ -823,6 +1548,21 @@ func _count_all_enemies() -> int:
 	if not _enemies_root:
 		return 0
 	return _enemies_root.get_child_count()
+
+func _get_room_display_names(level: int) -> Dictionary:
+	match level:
+		2:
+			return LEVEL2_ROOM_DISPLAY_NAMES
+		3:
+			return LEVEL3_ROOM_DISPLAY_NAMES
+		4:
+			return LEVEL4_ROOM_DISPLAY_NAMES
+		5:
+			return LEVEL5_ROOM_DISPLAY_NAMES
+		6:
+			return LEVEL6_ROOM_DISPLAY_NAMES
+		_:
+			return ROOM_DISPLAY_NAMES
 
 func _count_combat_rooms() -> int:
 	var cnt := 0

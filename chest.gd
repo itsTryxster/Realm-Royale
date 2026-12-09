@@ -5,14 +5,17 @@ class_name DungeonChest
 ## Unlocks when its room is cleared and drops a HeartPickup or weapon damage boost.
 
 const CHEST_SHEET := preload("res://PNG/doors_lever_chest_animation.png")
+const CRYPT_CHEST_SHEET := preload("res://assets/dungeon/level5to6/Spritesheets/Chest-Sheet.png")
 const HEART_SCENE := preload("res://heart_pickup.tscn")
 
 static var _chest_frames: SpriteFrames = null
+static var _crypt_chest_frames: SpriteFrames = null
 
 signal opened(chest: DungeonChest, reward_text: String)
 
 @export var locked: bool = false
 @export var reward_type: String = "auto"  # "auto", "heart", "damage"
+@export var creepy_crypt_style: bool = false
 
 var is_open: bool = false
 var _player_nearby: Player = null
@@ -24,7 +27,9 @@ var _player_nearby: Player = null
 func _ready() -> void:
 	if sprite:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.sprite_frames = _get_chest_frames()
+		sprite.sprite_frames = _get_crypt_chest_frames() if creepy_crypt_style else _get_chest_frames()
+		if creepy_crypt_style:
+			sprite.scale = Vector2(3.6, 3.6)
 		sprite.animation = &"open"
 		sprite.frame = 0
 	if prompt_label:
@@ -47,6 +52,21 @@ static func _get_chest_frames() -> SpriteFrames:
 		at.region = Rect2(i * 32, 128, 32, 32)
 		sf.add_frame(&"open", at)
 	_chest_frames = sf
+	return sf
+
+static func _get_crypt_chest_frames() -> SpriteFrames:
+	if _crypt_chest_frames != null:
+		return _crypt_chest_frames
+	var sf := SpriteFrames.new()
+	sf.add_animation(&"open")
+	sf.set_animation_loop(&"open", false)
+	sf.set_animation_speed(&"open", 12.0)
+	for i in range(4):
+		var at := AtlasTexture.new()
+		at.atlas = CRYPT_CHEST_SHEET
+		at.region = Rect2(i * 16, 0, 16, 16)
+		sf.add_frame(&"open", at)
+	_crypt_chest_frames = sf
 	return sf
 
 func set_locked(value: bool) -> void:
@@ -88,9 +108,10 @@ func open_chest(opener: Player) -> void:
 	if sprite:
 		sprite.modulate = Color.WHITE
 		sprite.play(&"open")
+		var base_sc := Vector2(3.6, 3.6) if creepy_crypt_style else Vector2(2.5, 2.5)
 		var tw := create_tween()
-		tw.tween_property(sprite, "scale", Vector2(2.7, 2.2), 0.08)
-		tw.tween_property(sprite, "scale", Vector2(2.5, 2.5), 0.14).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(sprite, "scale", Vector2(base_sc.x * 1.08, base_sc.y * 0.88), 0.08)
+		tw.tween_property(sprite, "scale", base_sc, 0.14).set_trans(Tween.TRANS_BACK)
 
 	if prompt_label:
 		prompt_label.visible = false

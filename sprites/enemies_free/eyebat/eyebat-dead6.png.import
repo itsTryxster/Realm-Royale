@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqtll57b5go2t"
-path="res://.godot/imported/enemy_knight.png-6deda0e5de3b9af26a80bd7d95aed144.ctex"
+uid="uid://3bhhhin0cow2"
+path="res://.godot/imported/eyebat-dead6.png-ca9bb0495b732a47aba89a4154c80143.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/enemies/enemy_knight.png"
-dest_files=["res://.godot/imported/enemy_knight.png-6deda0e5de3b9af26a80bd7d95aed144.ctex"]
+source_file="res://sprites/enemies_free/eyebat/eyebat-dead6.png"
+dest_files=["res://.godot/imported/eyebat-dead6.png-ca9bb0495b732a47aba89a4154c80143.ctex"]
 
 [params]
 

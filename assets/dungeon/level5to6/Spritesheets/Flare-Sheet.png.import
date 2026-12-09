@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4pkwf30wj645"
-path="res://.godot/imported/enemy_moss_golem.png-8c1ecd84c623dfc5147075c7c1fce7f7.ctex"
+uid="uid://lo507iwye1xa"
+path="res://.godot/imported/Flare-Sheet.png-bfe18e63f5335efa3ebcf127a9701898.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/enemies/enemy_moss_golem.png"
-dest_files=["res://.godot/imported/enemy_moss_golem.png-8c1ecd84c623dfc5147075c7c1fce7f7.ctex"]
+source_file="res://assets/dungeon/level5to6/Spritesheets/Flare-Sheet.png"
+dest_files=["res://.godot/imported/Flare-Sheet.png-bfe18e63f5335efa3ebcf127a9701898.ctex"]
 
 [params]
 

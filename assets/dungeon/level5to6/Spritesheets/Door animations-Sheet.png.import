@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnmcwnrbysdeo"
-path="res://.godot/imported/enemy_yellow_fighter.png-2475301412bf69545b4138a58639e23f.ctex"
+uid="uid://bamapfhusq8fx"
+path="res://.godot/imported/Door animations-Sheet.png-02cfca5b1e9e75778291977c1c4a891b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/enemies/enemy_yellow_fighter.png"
-dest_files=["res://.godot/imported/enemy_yellow_fighter.png-2475301412bf69545b4138a58639e23f.ctex"]
+source_file="res://assets/dungeon/level5to6/Spritesheets/Door animations-Sheet.png"
+dest_files=["res://.godot/imported/Door animations-Sheet.png-02cfca5b1e9e75778291977c1c4a891b.ctex"]
 
 [params]
 

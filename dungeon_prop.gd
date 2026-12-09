@@ -13,10 +13,18 @@ enum PropType {
 	BARREL,
 	CRATE_STACK,
 	GOLD_PILE,
+	WALL_SHIELD,
+	WALL_LADDER,
+	LEVER,
+	IRON_FENCE,
 }
 
 const OBJECTS_TEX := preload("res://PNG/Objects.png")
 const WALLS_TEX := preload("res://PNG/walls_floor.png")
+const DOORS_LEVER_TEX := preload("res://PNG/doors_lever_chest_animation.png")
+const FIRE_ZONE_TEX := preload("res://Dungeon tileset.png")
+const CREEPY_CRYPT_TEX := preload("res://assets/dungeon/level5to6/TGOD_CreepyCrypt.png")
+const CRYPT_LEVER_TEX := preload("res://assets/dungeon/level5to6/Spritesheets/Lever-Sheet.png")
 const HEART_SCENE := preload("res://heart_pickup.tscn")
 
 static var _pillar_tex: ImageTexture = null
@@ -24,6 +32,16 @@ static var _pillar_tex: ImageTexture = null
 @export var prop_type: PropType = PropType.PILLAR:
 	set(value):
 		prop_type = value
+		_apply_prop_config()
+
+@export var fire_zone_style: bool = false:
+	set(value):
+		fire_zone_style = value
+		_apply_prop_config()
+
+@export var creepy_crypt_style: bool = false:
+	set(value):
+		creepy_crypt_style = value
 		_apply_prop_config()
 
 var hp: int = 50
@@ -71,7 +89,18 @@ func _apply_prop_config() -> void:
 		return
 
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	collision_shape.disabled = false
 	var rect := RectangleShape2D.new()
+
+	if creepy_crypt_style:
+		_apply_creepy_crypt_prop_config(rect)
+		collision_shape.shape = rect
+		return
+
+	if fire_zone_style:
+		_apply_fire_zone_prop_config(rect)
+		collision_shape.shape = rect
+		return
 
 	match prop_type:
 		PropType.PILLAR:
@@ -129,8 +158,205 @@ func _apply_prop_config() -> void:
 			sprite.position = Vector2(0, -16)
 			rect.size = Vector2(58, 28)
 			collision_shape.position = Vector2(0, -10)
+		PropType.WALL_SHIELD:
+			_destructible = false
+			collision_shape.disabled = true
+			sprite.texture = _make_region(OBJECTS_TEX, Rect2(352, 64, 16, 16))
+			sprite.scale = Vector2(2.6, 2.6)
+			sprite.position = Vector2(0, -16)
+			rect.size = Vector2(16, 16)
+		PropType.WALL_LADDER:
+			_destructible = false
+			collision_shape.disabled = true
+			sprite.texture = _make_region(OBJECTS_TEX, Rect2(96, 12, 16, 36))
+			sprite.scale = Vector2(2.3, 2.3)
+			sprite.position = Vector2(0, -24)
+			rect.size = Vector2(16, 16)
+		PropType.LEVER:
+			_destructible = false
+			sprite.texture = _make_region(DOORS_LEVER_TEX, Rect2(0, 176, 16, 16))
+			sprite.scale = Vector2(3.0, 3.0)
+			sprite.position = Vector2(0, -16)
+			rect.size = Vector2(36, 22)
+			collision_shape.position = Vector2(0, -8)
+		PropType.IRON_FENCE:
+			_destructible = true
+			hp = 75
+			sprite.texture = _make_region(DOORS_LEVER_TEX, Rect2(8, 7, 16, 14))
+			sprite.scale = Vector2(3.2, 3.2)
+			sprite.position = Vector2(0, -18)
+			rect.size = Vector2(48, 32)
+			collision_shape.position = Vector2(0, -10)
 
 	collision_shape.shape = rect
+
+func _apply_fire_zone_prop_config(rect: RectangleShape2D) -> void:
+	match prop_type:
+		PropType.PILLAR:
+			_destructible = false
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(336, 0, 16, 48))
+			sprite.scale = Vector2(3.8, 3.8)
+			sprite.position = Vector2(0, -82)
+			rect.size = Vector2(56, 48)
+			collision_shape.position = Vector2(0, -14)
+		PropType.PILLAR_BROKEN:
+			_destructible = true
+			hp = 75
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(192, 80, 32, 32))
+			sprite.scale = Vector2(2.8, 2.8)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(68, 46)
+			collision_shape.position = Vector2(0, -14)
+		PropType.SACKS:
+			_destructible = false
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(144, 80, 16, 32))
+			sprite.scale = Vector2(3.0, 3.0)
+			sprite.position = Vector2(0, -32)
+			rect.size = Vector2(40, 32)
+			collision_shape.position = Vector2(0, -10)
+		PropType.CRATE:
+			_destructible = true
+			hp = 50
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(160, 80, 16, 32))
+			sprite.scale = Vector2(3.0, 3.0)
+			sprite.position = Vector2(0, -32)
+			rect.size = Vector2(40, 32)
+			collision_shape.position = Vector2(0, -10)
+		PropType.BARREL:
+			_destructible = true
+			hp = 40
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(112, 80, 16, 32))
+			sprite.scale = Vector2(3.2, 3.2)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(44, 34)
+			collision_shape.position = Vector2(0, -12)
+		PropType.CRATE_STACK:
+			_destructible = true
+			hp = 75
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(192, 80, 32, 32))
+			sprite.scale = Vector2(2.8, 2.8)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(68, 46)
+			collision_shape.position = Vector2(0, -14)
+		PropType.GOLD_PILE:
+			_destructible = false
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(240, 64, 16, 16))
+			sprite.scale = Vector2(3.2, 3.2)
+			sprite.position = Vector2(0, -16)
+			rect.size = Vector2(40, 24)
+			collision_shape.position = Vector2(0, -8)
+		PropType.WALL_SHIELD:
+			_destructible = false
+			collision_shape.disabled = true
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(176, 0, 16, 32))
+			sprite.scale = Vector2(3.2, 3.2)
+			sprite.position = Vector2(0, -28)
+			rect.size = Vector2(16, 16)
+		PropType.WALL_LADDER:
+			_destructible = false
+			collision_shape.disabled = true
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(192, 0, 16, 32))
+			sprite.scale = Vector2(3.2, 3.2)
+			sprite.position = Vector2(0, -28)
+			rect.size = Vector2(16, 16)
+		PropType.LEVER:
+			_destructible = false
+			sprite.texture = _make_region(DOORS_LEVER_TEX, Rect2(0, 176, 16, 16))
+			sprite.scale = Vector2(3.0, 3.0)
+			sprite.position = Vector2(0, -16)
+			rect.size = Vector2(36, 22)
+			collision_shape.position = Vector2(0, -8)
+		PropType.IRON_FENCE:
+			_destructible = false
+			sprite.texture = _make_region(FIRE_ZONE_TEX, Rect2(368, 16, 16, 32))
+			sprite.scale = Vector2(3.8, 3.2)
+			sprite.position = Vector2(0, -40)
+			rect.size = Vector2(56, 34)
+			collision_shape.position = Vector2(0, -10)
+
+func _apply_creepy_crypt_prop_config(rect: RectangleShape2D) -> void:
+	match prop_type:
+		PropType.PILLAR:
+			_destructible = false
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(176, 240, 32, 80))
+			sprite.scale = Vector2(2.6, 2.6)
+			sprite.position = Vector2(0, -84)
+			rect.size = Vector2(68, 46)
+			collision_shape.position = Vector2(0, -14)
+		PropType.PILLAR_BROKEN:
+			_destructible = true
+			hp = 75
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(112, 272, 32, 32))
+			sprite.scale = Vector2(2.6, 2.6)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(64, 44)
+			collision_shape.position = Vector2(0, -12)
+		PropType.SACKS:
+			_destructible = false
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(128, 240, 48, 32))
+			sprite.scale = Vector2(2.2, 2.2)
+			sprite.position = Vector2(0, -28)
+			rect.size = Vector2(88, 42)
+			collision_shape.position = Vector2(0, -10)
+		PropType.CRATE:
+			_destructible = true
+			hp = 50
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(112, 240, 16, 32))
+			sprite.scale = Vector2(2.8, 2.8)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(40, 32)
+			collision_shape.position = Vector2(0, -10)
+		PropType.BARREL:
+			_destructible = true
+			hp = 40
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(112, 240, 16, 32))
+			sprite.scale = Vector2(2.8, 2.8)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(40, 32)
+			collision_shape.position = Vector2(0, -10)
+		PropType.CRATE_STACK:
+			_destructible = true
+			hp = 75
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(112, 272, 32, 32))
+			sprite.scale = Vector2(2.6, 2.6)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(64, 44)
+			collision_shape.position = Vector2(0, -12)
+		PropType.GOLD_PILE:
+			_destructible = false
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(144, 272, 32, 48))
+			sprite.scale = Vector2(2.2, 2.2)
+			sprite.position = Vector2(0, -40)
+			rect.size = Vector2(54, 68)
+			collision_shape.position = Vector2(0, -14)
+		PropType.WALL_SHIELD:
+			_destructible = false
+			collision_shape.disabled = true
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(16, 288, 16, 16))
+			sprite.scale = Vector2(3.0, 3.0)
+			sprite.position = Vector2(0, -18)
+			rect.size = Vector2(16, 16)
+		PropType.WALL_LADDER:
+			_destructible = false
+			collision_shape.disabled = true
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(112, 240, 16, 32))
+			sprite.scale = Vector2(2.8, 2.8)
+			sprite.position = Vector2(0, -34)
+			rect.size = Vector2(16, 16)
+		PropType.LEVER:
+			_destructible = false
+			sprite.texture = _make_region(CRYPT_LEVER_TEX, Rect2(0, 0, 16, 16))
+			sprite.scale = Vector2(3.2, 3.2)
+			sprite.position = Vector2(0, -18)
+			rect.size = Vector2(36, 24)
+			collision_shape.position = Vector2(0, -8)
+		PropType.IRON_FENCE:
+			_destructible = false
+			sprite.texture = _make_region(CREEPY_CRYPT_TEX, Rect2(272, 288, 48, 32))
+			sprite.scale = Vector2(2.4, 2.4)
+			sprite.position = Vector2(0, -30)
+			rect.size = Vector2(104, 36)
+			collision_shape.position = Vector2(0, -10)
 
 func take_damage(amount: int, _knockback = 0) -> void:
 	if Engine.is_editor_hint() or not _destructible:

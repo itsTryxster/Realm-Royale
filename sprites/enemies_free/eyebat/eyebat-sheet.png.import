@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cht26y5qgr5e3"
-path="res://.godot/imported/enemy_executioner.png-8477f98e0b1df45154b75bb901a78fae.ctex"
+uid="uid://cduoi6yrtyn6d"
+path="res://.godot/imported/eyebat-sheet.png-d1059550aa77b5a34e949a58d9ccd824.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/enemies/enemy_executioner.png"
-dest_files=["res://.godot/imported/enemy_executioner.png-8477f98e0b1df45154b75bb901a78fae.ctex"]
+source_file="res://sprites/enemies_free/eyebat/eyebat-sheet.png"
+dest_files=["res://.godot/imported/eyebat-sheet.png-d1059550aa77b5a34e949a58d9ccd824.ctex"]
 
 [params]
 
