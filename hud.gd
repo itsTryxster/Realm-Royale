@@ -10,9 +10,14 @@ signal element_selected(element_id: String)
 
 const HEART_FULL := preload("res://assets/ui/heart_full.png")
 const HEART_EMPTY := preload("res://assets/ui/heart_empty.png")
+<<<<<<< HEAD
 const FULL_SWORDS_TEX := preload("res://sprites/weapons/full_swords.png")
 const MAX_LEVEL := 6
 const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975]
+=======
+const MAX_LEVEL := 7
+const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975, 2400]
+>>>>>>> 638e945 (level 7 final boss)
 const BOSS_NAMES_BY_LEVEL := [
 	"ARCHDEMON BOSS",
 	"WARDEN ARCHDEMON",
@@ -20,6 +25,7 @@ const BOSS_NAMES_BY_LEVEL := [
 	"ABYSSAL DEMONESS",
 	"MAGMA GOLEM",
 	"DEMONIC KNIGHT",
+	"DEMON SLIME (FINAL BOSS)",
 ]
 const LEVEL1_CLEAR_CUTSCENE_SCENE := preload("res://level1_clear_cutscene.tscn")
 const BOSS_INTRO_CUTSCENE_SCENE := preload("res://boss_intro_cutscene.tscn")
@@ -243,6 +249,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_rebind(_rebinding_action, event)
 			return
 
+	if event is InputEventKey and event.pressed and not event.echo and event.shift_pressed and event.physical_keycode == KEY_Z:
+		get_viewport().set_input_as_handled()
+		var p := get_tree().get_first_node_in_group("player")
+		if p and p.has_method("toggle_god_mode"):
+			var enabled: bool = p.toggle_god_mode()
+			show_banner("GOD MODE: ON" if enabled else "GOD MODE: OFF", Color(1.0, 0.86, 0.25) if enabled else Color(0.75, 0.8, 0.9))
+		return
+
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed:
 		var debug_level := 0
 		match event.physical_keycode:
@@ -258,6 +272,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				debug_level = 5
 			KEY_6:
 				debug_level = 6
+			KEY_7:
+				debug_level = 7
 		if debug_level > 0:
 			get_viewport().set_input_as_handled()
 			_close_overlays_and_unpause()
@@ -318,9 +334,18 @@ func on_room_entered(room_data: Dictionary) -> void:
 		room_name_label.text = rname
 	if minimap and room_data.has("grid"):
 		minimap.set_current_room(room_data["grid"])
-	if room_data.get("kind", 0) != DungeonGenerator.RoomKind.ENTRANCE:
+	if room_data.get("kind", 0) != DungeonGenerator.RoomKind.ENTRANCE or _current_level == 7:
 		show_banner(rname.to_upper(), Color(0.95, 0.82, 0.35))
-	if room_data.get("kind", 0) == DungeonGenerator.RoomKind.BOSS and not room_data.get("cleared", false):
+	if _current_level == 7 and room_data.get("kind", 0) == DungeonGenerator.RoomKind.ENTRANCE and not room_data.get("cleared", false):
+		if boss_panel:
+			boss_panel.visible = true
+		if boss_name_label:
+			boss_name_label.text = "CRIMSON WARLOCK"
+		if boss_bar:
+			boss_bar.max_value = 1250
+			boss_bar.value = 1250
+		_crossfade_to(BGMTrack.BOSS)
+	elif room_data.get("kind", 0) == DungeonGenerator.RoomKind.BOSS and not room_data.get("cleared", false):
 		if boss_panel:
 			boss_panel.visible = true
 		if boss_name_label:
@@ -344,13 +369,14 @@ func _on_boss_intro_cutscene_finished() -> void:
 	_crossfade_to(BGMTrack.BOSS)
 
 func on_room_cleared(room_data: Dictionary) -> void:
-	if room_data.get("kind", 0) != DungeonGenerator.RoomKind.ENTRANCE:
+	if room_data.get("kind", 0) != DungeonGenerator.RoomKind.ENTRANCE or _current_level == 7:
 		_cleared_combat_rooms += 1
 		_refresh_progress_label()
-		show_banner("ROOM CLEARED!", Color(0.45, 0.95, 0.55))
+		if not (_current_level == 7 and room_data.get("kind", 0) == DungeonGenerator.RoomKind.ENTRANCE):
+			show_banner("ROOM CLEARED!", Color(0.45, 0.95, 0.55))
 	if minimap:
 		minimap.refresh()
-	if room_data.get("kind", 0) == DungeonGenerator.RoomKind.BOSS:
+	if room_data.get("kind", 0) == DungeonGenerator.RoomKind.BOSS or _current_level == 7:
 		if boss_panel:
 			boss_panel.visible = false
 		_fade_out_all_bgm()
@@ -362,7 +388,10 @@ func on_enemy_health_changed(enemy: Enemy, cur_hp: int, max_hp: int) -> void:
 	if cur_hp <= 0:
 		_fade_out_all_bgm()
 	if boss_name_label:
-		boss_name_label.text = BOSS_NAMES_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_NAMES_BY_LEVEL.size() - 1)]
+		if _current_level == 7 and enemy is CrimsonWarlock:
+			boss_name_label.text = "CRIMSON WARLOCK"
+		else:
+			boss_name_label.text = BOSS_NAMES_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_NAMES_BY_LEVEL.size() - 1)]
 	if boss_bar:
 		boss_bar.max_value = max_hp
 		boss_bar.value = cur_hp
@@ -373,10 +402,19 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 	_enemies_remaining = maxi(0, _enemies_remaining - 1)
 	_refresh_progress_label()
 
+<<<<<<< HEAD
 	if _enemies_remaining <= 0:
 		if _boss_reward_active or _pending_boss_chest:
 			if _pending_boss_chest and not _boss_reward_active:
 				show_banner("OPEN THE BOSS REWARD CHEST!", Color(0.95, 0.82, 0.35))
+=======
+	if remaining <= 0:
+		if _current_level == 7:
+			_fade_out_all_bgm()
+			if boss_panel:
+				boss_panel.visible = false
+			show_banner("BOSS DEFEATED! GRAB THE KEY & FREE THE PRINCESS!", Color(1.0, 0.88, 0.35))
+>>>>>>> 638e945 (level 7 final boss)
 			return
 		_game_ended = true
 		_fade_out_all_bgm()
@@ -388,6 +426,7 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 		else:
 			_show_win_overlay()
 
+<<<<<<< HEAD
 func get_enemies_remaining() -> int:
 	return _enemies_remaining
 
@@ -464,6 +503,9 @@ func _on_boss_reward_claim_pressed() -> void:
 	boss_reward_claimed.emit(claimed_id)
 
 func complete_level_after_boss_reward() -> void:
+=======
+func on_princess_rescued() -> void:
+>>>>>>> 638e945 (level 7 final boss)
 	if _game_ended:
 		return
 	_game_ended = true
@@ -471,6 +513,7 @@ func complete_level_after_boss_reward() -> void:
 	if boss_panel:
 		boss_panel.visible = false
 	_show_win_overlay()
+<<<<<<< HEAD
 
 func complete_final_level_victory() -> void:
 	complete_level_after_boss_reward()
@@ -616,6 +659,10 @@ func _on_element_choice_pressed(element_id: String) -> void:
 	SFX.play("ui_countdown_go")
 	get_tree().paused = false
 	element_selected.emit(element_id)
+=======
+	if win_subtitle:
+		win_subtitle.text = "You defeated the Demon Slime and rescued the Princess!"
+>>>>>>> 638e945 (level 7 final boss)
 
 func _on_level1_clear_cutscene_finished() -> void:
 	_show_win_overlay()
@@ -624,7 +671,7 @@ func _show_win_overlay() -> void:
 	if win_title:
 		win_title.text = "CAMPAIGN VICTORY!" if _current_level >= MAX_LEVEL else ("LEVEL %d CLEARED" % _current_level)
 	if win_subtitle:
-		win_subtitle.text = "Conquered all 6 dungeon levels!" if _current_level >= MAX_LEVEL else ("Cleared all %d dungeon rooms!" % _total_combat_rooms)
+		win_subtitle.text = "Conquered all 7 dungeon levels!" if _current_level >= MAX_LEVEL else ("Cleared all %d dungeon rooms!" % _total_combat_rooms)
 	if next_level_button:
 		next_level_button.visible = _current_level < MAX_LEVEL
 	if win_overlay:

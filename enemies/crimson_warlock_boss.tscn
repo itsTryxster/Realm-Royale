@@ -1,6 +1,6 @@
 [gd_scene load_steps=59 format=3]
 
-[ext_resource type="Script" path="res://enemy.gd" id="1_enemy_script"]
+[ext_resource type="Script" path="res://crimson_warlock.gd" id="1_enemy_script"]
 [ext_resource type="Texture2D" path="res://assets/enemies_clean/level_7/crimson_warlock_final_boss_sprite_sheet.png" id="2_sheet"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_enemy"]

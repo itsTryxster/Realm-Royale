@@ -9,8 +9,12 @@ class_name MainGame
 @onready var player: Player = $WorldSort/Player
 @onready var hud: GameHUD = $UI
 
+<<<<<<< HEAD
 const MAX_LEVEL := 6
 const CHEST_SCENE := preload("res://chest.tscn")
+=======
+const MAX_LEVEL := 7
+>>>>>>> 638e945 (level 7 final boss)
 
 var _current_level: int = 1
 var _reset_progression_next_build: bool = false
@@ -28,7 +32,11 @@ func _ready() -> void:
 	if generator:
 		generator.room_entered.connect(_on_room_entered)
 		generator.room_cleared.connect(_on_room_cleared)
+<<<<<<< HEAD
 		generator.room_enemies_spawned.connect(_on_room_enemies_spawned)
+=======
+		generator.princess_rescued.connect(_on_princess_rescued)
+>>>>>>> 638e945 (level 7 final boss)
 
 	# Build an initial preview dungeon behind the Start Menu
 	_build_run()
@@ -105,8 +113,19 @@ func _on_room_entered(room_data: Dictionary) -> void:
 		hud.on_room_entered(room_data)
 
 func _on_room_cleared(room_data: Dictionary) -> void:
+	if _current_level == 7 and room_data.get("kind", 0) == DungeonGenerator.RoomKind.ENTRANCE:
+		SFX.play("block_break")
+		SFX.play("chest_open")
+		if player and player.has_method("_trigger_shake"):
+			player._trigger_shake(6.0, 0.25)
+		if hud:
+			hud.show_banner("THE BOSS GATE IS OPEN!", Color(1.0, 0.78, 0.28))
 	if hud:
 		hud.on_room_cleared(room_data)
+
+func _on_princess_rescued() -> void:
+	if hud and hud.has_method("on_princess_rescued"):
+		hud.on_princess_rescued()
 
 func _on_enemy_defeated(enemy: Enemy) -> void:
 	if hud:

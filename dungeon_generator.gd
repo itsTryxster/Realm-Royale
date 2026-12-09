@@ -7,7 +7,11 @@ class_name DungeonGenerator
 signal dungeon_generated(info: Dictionary)
 signal room_entered(room_data: Dictionary)
 signal room_cleared(room_data: Dictionary)
+<<<<<<< HEAD
 signal room_enemies_spawned(enemies: Array[Enemy])
+=======
+signal princess_rescued
+>>>>>>> 638e945 (level 7 final boss)
 
 const TILE_SIZE := 64       # World tile size (16px native * 4x TileMapLayer scale)
 const ATLAS_TILE_SIZE := 16 # Native pixel size in PNG/walls_floor.png
@@ -81,6 +85,9 @@ const ENEMY_MINOTAUR_WARRIOR_SCENE := preload("res://enemies/minotaur_warrior.ts
 const BOSS_MAGMA_GOLEM_SCENE := preload("res://enemies/magma_golem_boss.tscn")
 const BOSS_DEMONIC_KNIGHT_SCENE := preload("res://enemies/demonic_knight_boss.tscn")
 const BOSS_CRIMSON_WARLOCK_SCENE := preload("res://enemies/crimson_warlock_boss.tscn")
+const BOSS_DEMON_SLIME_SCENE := preload("res://enemies/boss_demon_slime.tscn")
+const PRINCESS_SCRIPT := preload("res://princess.gd")
+const BOSS_KEY_SCRIPT := preload("res://boss_key.gd")
 const PROP_SCENE := preload("res://dungeon_prop.tscn")
 const CHEST_SCENE := preload("res://chest.tscn")
 const BARRIER_SCRIPT := preload("res://room_barrier.gd")
@@ -203,7 +210,7 @@ const ROOM_DISPLAY_NAMES := {
 	RoomKind.BOSS: "Throne Sanctum",
 }
 
-const MAX_LEVEL := 6
+const MAX_LEVEL := 7
 
 const LEVEL2_ROOM_DISPLAY_NAMES := {
 	RoomKind.ENTRANCE: "Crypt Entrance",
@@ -250,6 +257,15 @@ const LEVEL6_ROOM_DISPLAY_NAMES := {
 	RoomKind.BOSS: "Warlock's Ossuary",
 }
 
+const LEVEL7_ROOM_DISPLAY_NAMES := {
+	RoomKind.ENTRANCE: "Vanguard Chamber",
+	RoomKind.EMBER: "Ember Chamber",
+	RoomKind.PILLAR_HALL: "Pillar Hall",
+	RoomKind.VAULT: "Storage Vault",
+	RoomKind.BARRACKS: "Guard Barracks",
+	RoomKind.BOSS: "Throne Sanctum",
+}
+
 const LEVEL_LAYER_TINTS := {
 	1: Color.WHITE,
 	2: Color(0.90, 0.94, 1.05),
@@ -257,6 +273,7 @@ const LEVEL_LAYER_TINTS := {
 	4: Color(0.92, 0.84, 1.06),
 	5: Color.WHITE,
 	6: Color(0.90, 0.85, 1.06),
+	7: Color(1.02, 0.88, 0.86),
 }
 
 @export var ground_layer_path: NodePath
@@ -291,10 +308,10 @@ var _wall_cracks_source_id: int = 5
 var _current_level: int = 1
 
 func _is_fire_zone_level() -> bool:
-	return _current_level == 3 or _current_level == 4
+	return _current_level == 3 or _current_level == 4 or _current_level == 7
 
 func _is_creepy_crypt_level() -> bool:
-	return _current_level >= 5
+	return _current_level == 5 or _current_level == 6
 
 func _active_source_id() -> int:
 	if _is_creepy_crypt_level():
@@ -486,25 +503,49 @@ func generate_dungeon(room_count: int = 7, level: int = 1) -> Dictionary:
 	_current_level = clampi(level, 1, MAX_LEVEL)
 	clear_dungeon()
 	rng.randomize()
-	_build_random_graph(clampi(room_count, 6, 19))
+	if _current_level == 7:
+		_build_level7_layout()
+	else:
+		_build_random_graph(clampi(room_count, 6, 19))
 
 	_paint_all_tiles()
 	_populate_all_rooms()
 
 	var start_room: Dictionary = rooms[Vector2i.ZERO]
+	var spawn_pos: Vector2 = start_room["center_world"]
+	if _current_level == 7:
+		spawn_pos = _tile_to_world(Vector2i(start_room["ix0"] + 2, start_room["center_tile"].y))
 	var total_enemies := _count_all_enemies()
 	var info := {
 		"level": _current_level,
 		"room_count": rooms.size(),
 		"combat_room_count": _count_combat_rooms(),
 		"enemy_count": total_enemies,
-		"spawn_pos": start_room["center_world"],
+		"spawn_pos": spawn_pos,
 		"start_room_name": start_room["name"],
 		"rooms": rooms,
 		"corridors": corridors,
 	}
 	dungeon_generated.emit(info)
 	return info
+
+func _build_level7_layout() -> void:
+	var vanguard := _make_room_data(Vector2i(0, 0), RoomKind.ENTRANCE, 0)
+	vanguard["cleared"] = false
+	vanguard["visited"] = true
+	rooms[Vector2i(0, 0)] = vanguard
+
+	var throne := _make_room_data(Vector2i(1, 0), RoomKind.BOSS, 1)
+	throne["half_w"] = 11
+	throne["half_h"] = 6
+	var ct: Vector2i = throne["center_tile"]
+	throne["ix0"] = ct.x - 11
+	throne["ix1"] = ct.x + 11
+	throne["iy0"] = ct.y - 6
+	throne["iy1"] = ct.y + 6
+	rooms[Vector2i(1, 0)] = throne
+
+	_connect_rooms(Vector2i(0, 0), Vector2i(1, 0))
 
 # ==============================================================================
 # GRAPH BUILDER
@@ -1274,6 +1315,9 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_fx(Vector2i(cx + 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
 			_spawn_fx(Vector2i(ix1 - 2, iy0), DungeonFx.FxKind.BRAZIER_SMALL)
 			_spawn_fx(Vector2i(ix0 + 3, iy1), DungeonFx.FxKind.BRAZIER_SMALL)
+			if _current_level == 7:
+				_spawn_trap(Vector2i(cx - 2, cy - 2), 0)
+				_spawn_trap(Vector2i(cx + 2, cy + 2), 2)
 
 		RoomKind.EMBER:
 			_spawn_prop(Vector2i(cx - 5, cy - 2), DungeonProp.PropType.PILLAR)
@@ -1382,6 +1426,9 @@ func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 	if not _enemies_root:
 		return
 	var kind: RoomKind = r["kind"]
+	if _current_level == 7:
+		_spawn_level7_room_entities(r, group_name)
+		return
 	if kind == RoomKind.ENTRANCE:
 		return
 
@@ -1507,6 +1554,64 @@ func spawn_enemies_for_room(r: Dictionary) -> Array[Enemy]:
 		room_enemies_spawned.emit(spawned)
 	return spawned
 
+func _spawn_level7_room_entities(r: Dictionary, group_name: StringName) -> void:
+	var kind: RoomKind = r["kind"]
+	var cx: int = r["center_tile"].x
+	var cy: int = r["center_tile"].y
+	var bounds := Rect2(
+		r["ix0"] * TILE_SIZE,
+		r["iy0"] * TILE_SIZE,
+		(r["ix1"] - r["ix0"] + 1) * TILE_SIZE,
+		(r["iy1"] - r["iy0"] + 1) * TILE_SIZE
+	)
+
+	if kind == RoomKind.ENTRANCE:
+		var warlock := BOSS_CRIMSON_WARLOCK_SCENE.instantiate() as Enemy
+		warlock.position = _tile_to_world(Vector2i(r["ix1"] - 3, cy))
+		warlock.stage_level = 7
+		if warlock.get("room_bounds") != null:
+			warlock.room_bounds = bounds
+		warlock.add_to_group(group_name)
+		_enemies_root.add_child(warlock)
+	elif kind == RoomKind.BOSS:
+		var slime_boss := BOSS_DEMON_SLIME_SCENE.instantiate() as Enemy
+		slime_boss.position = _tile_to_world(Vector2i(cx - 1, cy))
+		slime_boss.stage_level = 7
+		if slime_boss.get("room_bounds") != null:
+			slime_boss.room_bounds = bounds
+		slime_boss.add_to_group(group_name)
+		_enemies_root.add_child(slime_boss)
+
+		var princess := Area2D.new()
+		princess.set_script(PRINCESS_SCRIPT)
+		princess.position = _tile_to_world(Vector2i(r["ix1"] - 2, cy))
+		if _props_root:
+			_props_root.add_child(princess)
+		else:
+			add_child(princess)
+
+		slime_boss.defeated.connect(func(e: Enemy):
+			if is_instance_valid(princess) and princess.has_method("on_boss_defeated"):
+				princess.on_boss_defeated()
+			var key := Area2D.new()
+			key.set_script(BOSS_KEY_SCRIPT)
+			var drop_pos := e.global_position
+			drop_pos.x = clampf(drop_pos.x, bounds.position.x + 64.0, bounds.end.x - 64.0)
+			drop_pos.y = clampf(drop_pos.y, bounds.position.y + 64.0, bounds.end.y - 64.0)
+			key.position = drop_pos
+			if _props_root:
+				_props_root.call_deferred("add_child", key)
+			else:
+				call_deferred("add_child", key)
+			key.collected.connect(func(_p: Player):
+				if is_instance_valid(princess) and princess.has_method("give_key"):
+					princess.give_key()
+			)
+		)
+		princess.rescued.connect(func(_p):
+			princess_rescued.emit()
+		)
+
 func _get_enemy_scene_for_spawn(level: int, etype: Enemy.Type, is_boss_unit: bool) -> PackedScene:
 	if level <= 2:
 		return ENEMY_SCENE
@@ -1616,10 +1721,14 @@ func _get_room_display_names(level: int) -> Dictionary:
 			return LEVEL5_ROOM_DISPLAY_NAMES
 		6:
 			return LEVEL6_ROOM_DISPLAY_NAMES
+		7:
+			return LEVEL7_ROOM_DISPLAY_NAMES
 		_:
 			return ROOM_DISPLAY_NAMES
 
 func _count_combat_rooms() -> int:
+	if _current_level == 7:
+		return rooms.size()
 	var cnt := 0
 	for g in rooms.keys():
 		if rooms[g]["kind"] != RoomKind.ENTRANCE:
