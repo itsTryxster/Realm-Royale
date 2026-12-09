@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7nl0bnks0ske"
-path="res://.godot/imported/enemy_red_hood.png-1d8e3f7cf8fd45a3f0d516595344b73b.ctex"
+uid="uid://bc6kbg1k67ju"
+path="res://.godot/imported/_pick.png-47a9e191922ca1e8c9ddd0f69a0a302f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/enemies/enemy_red_hood.png"
-dest_files=["res://.godot/imported/enemy_red_hood.png-1d8e3f7cf8fd45a3f0d516595344b73b.ctex"]
+source_file="res://_pick.png"
+dest_files=["res://.godot/imported/_pick.png-47a9e191922ca1e8c9ddd0f69a0a302f.ctex"]
 
 [params]
 

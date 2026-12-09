@@ -3,9 +3,21 @@ class_name GameHUD
 
 signal start_game_requested
 signal restart_requested
+signal next_level_requested
+signal debug_level_requested(level: int)
 
 const HEART_FULL := preload("res://assets/ui/heart_full.png")
 const HEART_EMPTY := preload("res://assets/ui/heart_empty.png")
+const MAX_LEVEL := 6
+const BOSS_HEALTH_BY_LEVEL := [300, 405, 525, 660, 810, 975]
+const BOSS_NAMES_BY_LEVEL := [
+	"ARCHDEMON BOSS",
+	"WARDEN ARCHDEMON",
+	"CRIMSON EYEBAT BOSS",
+	"ABYSSAL EYEBAT BOSS",
+	"CRYPT EXECUTIONER",
+	"ABYSSAL WARLOCK",
+]
 const LEVEL1_CLEAR_CUTSCENE_SCENE := preload("res://level1_clear_cutscene.tscn")
 const BOSS_INTRO_CUTSCENE_SCENE := preload("res://boss_intro_cutscene.tscn")
 const MAIN_MENU_SCENE_PATH := "res://main_menu.tscn"
@@ -48,6 +60,7 @@ const ACTION_LABELS := [
 @onready var progress_label: Label = $StatusPanel/VBox/ProgressLabel
 
 @onready var controls_popup: PanelContainer = $ControlsPopup
+@onready var controls_label: Label = $ControlsPopup/ControlsLabel
 @onready var minimap_panel: PanelContainer = $MinimapPanel
 @onready var minimap: DungeonMinimap = $MinimapPanel/Minimap
 @onready var banner_label: Label = $RoomBannerLabel
@@ -83,7 +96,9 @@ const ACTION_LABELS := [
 @onready var game_over_menu_button: Button = $GameOverOverlay/CenterBox/LoseCard/MarginContainer/VBox/ButtonsRow/MenuButton
 
 @onready var win_overlay: ColorRect = $WinOverlay
+@onready var win_title: Label = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/Title
 @onready var win_subtitle: Label = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/Subtitle
+@onready var next_level_button: Button = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/ButtonsRow/NextLevelButton
 @onready var play_again_button: Button = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/ButtonsRow/PlayAgainButton
 @onready var win_menu_button: Button = $WinOverlay/CenterBox/WinCard/MarginContainer/VBox/ButtonsRow/MenuButton
 
@@ -93,6 +108,7 @@ const ACTION_LABELS := [
 var _total_combat_rooms: int = 0
 var _cleared_combat_rooms: int = 0
 var _enemies_remaining: int = 0
+var _current_level: int = 1
 var _game_ended: bool = false
 var _in_menu: bool = true
 var _banner_tween: Tween = null
@@ -122,6 +138,8 @@ func _ready() -> void:
 		pause_card.visible = true
 	if controls_popup:
 		controls_popup.visible = false
+	if OS.is_debug_build() and controls_label:
+		controls_label.text += "\n• [Ctrl+1-6] Jump directly to a level"
 	if boss_panel:
 		boss_panel.visible = false
 	if banner_label:
@@ -164,6 +182,8 @@ func _ready() -> void:
 		game_over_menu_button.pressed.connect(_on_open_menu_pressed)
 	if play_again_button:
 		play_again_button.pressed.connect(_on_new_map_pressed)
+	if next_level_button:
+		next_level_button.pressed.connect(_on_next_level_pressed)
 	if win_menu_button:
 		win_menu_button.pressed.connect(_on_open_menu_pressed)
 
@@ -195,6 +215,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_rebind(_rebinding_action, event)
 			return
 
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed:
+		var debug_level := 0
+		match event.physical_keycode:
+			KEY_1:
+				debug_level = 1
+			KEY_2:
+				debug_level = 2
+			KEY_3:
+				debug_level = 3
+			KEY_4:
+				debug_level = 4
+			KEY_5:
+				debug_level = 5
+			KEY_6:
+				debug_level = 6
+		if debug_level > 0:
+			get_viewport().set_input_as_handled()
+			_close_overlays_and_unpause()
+			debug_level_requested.emit(debug_level)
+			return
+
 	if _in_menu or _game_ended or (_boss_intro_cutscene and _boss_intro_cutscene.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -218,6 +259,7 @@ func bind_player(player: Player) -> void:
 
 func set_dungeon_info(info: Dictionary) -> void:
 	_game_ended = false
+	_current_level = int(info.get("level", 1))
 	_boss_intro_played = false
 	_play_normal_bgm_immediate()
 	_total_combat_rooms = int(info.get("combat_room_count", 0))
@@ -227,7 +269,7 @@ func set_dungeon_info(info: Dictionary) -> void:
 	if boss_panel:
 		boss_panel.visible = false
 	if room_name_label:
-		room_name_label.text = "Entrance Hall"
+		room_name_label.text = String(info.get("start_room_name", "Entrance Hall"))
 	_refresh_progress_label()
 
 	if minimap:
@@ -245,10 +287,11 @@ func on_room_entered(room_data: Dictionary) -> void:
 		if boss_panel:
 			boss_panel.visible = true
 		if boss_name_label:
-			boss_name_label.text = "ARCHDEMON BOSS"
+			boss_name_label.text = BOSS_NAMES_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_NAMES_BY_LEVEL.size() - 1)]
 		if boss_bar:
-			boss_bar.max_value = 300
-			boss_bar.value = 300
+			var boss_health: int = BOSS_HEALTH_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_HEALTH_BY_LEVEL.size() - 1)]
+			boss_bar.max_value = boss_health
+			boss_bar.value = boss_health
 		if not _boss_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
 			_boss_intro_played = true
 			_fade_out_all_bgm()
@@ -282,7 +325,7 @@ func on_enemy_health_changed(enemy: Enemy, cur_hp: int, max_hp: int) -> void:
 	if cur_hp <= 0:
 		_fade_out_all_bgm()
 	if boss_name_label:
-		boss_name_label.text = "EXECUTIONER BOSS"
+		boss_name_label.text = BOSS_NAMES_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_NAMES_BY_LEVEL.size() - 1)]
 	if boss_bar:
 		boss_bar.max_value = max_hp
 		boss_bar.value = cur_hp
@@ -303,7 +346,7 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 		if boss_panel:
 			boss_panel.visible = false
 		get_tree().paused = true
-		if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+		if _current_level == 1 and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
 			_level1_clear_cutscene.start_cutscene()
 		else:
 			_show_win_overlay()
@@ -312,13 +355,25 @@ func _on_level1_clear_cutscene_finished() -> void:
 	_show_win_overlay()
 
 func _show_win_overlay() -> void:
+	if win_title:
+		win_title.text = "CAMPAIGN VICTORY!" if _current_level >= MAX_LEVEL else ("LEVEL %d CLEARED" % _current_level)
 	if win_subtitle:
-		win_subtitle.text = "Cleared all %d dungeon rooms!" % _total_combat_rooms
+		win_subtitle.text = "Conquered all 6 dungeon levels!" if _current_level >= MAX_LEVEL else ("Cleared all %d dungeon rooms!" % _total_combat_rooms)
+	if next_level_button:
+		next_level_button.visible = _current_level < MAX_LEVEL
 	if win_overlay:
 		win_overlay.visible = true
 	if has_node("/root/SFX"):
 		get_node("/root/SFX").play("stage_clear")
 	get_tree().paused = true
+
+func _on_next_level_pressed() -> void:
+	if _current_level >= MAX_LEVEL:
+		return
+	SFX.play("ui_countdown_go")
+	_close_overlays_and_unpause()
+	_play_normal_bgm_immediate()
+	next_level_requested.emit()
 
 func show_banner(text: String, col: Color = Color.WHITE) -> void:
 	if not banner_label:
@@ -335,7 +390,7 @@ func show_banner(text: String, col: Color = Color.WHITE) -> void:
 
 func _refresh_progress_label() -> void:
 	if progress_label:
-		progress_label.text = "Cleared: %d / %d  •  Enemies: %d" % [_cleared_combat_rooms, _total_combat_rooms, _enemies_remaining]
+		progress_label.text = "Lv %d  •  Cleared: %d / %d  •  Enemies: %d" % [_current_level, _cleared_combat_rooms, _total_combat_rooms, _enemies_remaining]
 
 func _on_player_health_changed(current_hearts: int, _max_hearts: int) -> void:
 	if not hearts_row:

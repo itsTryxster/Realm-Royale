@@ -3,3 +3,13 @@
 /android/
 *.translation
 export_presets.cfg
+
+# Local preview / unused asset pack files.
+/01.gif
+/01.gif.import
+/02.gif
+/02.gif.import
+/03.gif
+/03.gif.import
+/frozen-crypt-free/
+/__MACOSX/

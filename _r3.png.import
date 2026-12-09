@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl3p4vtqvq24v"
-path="res://.godot/imported/enemy_barbarian.png-b47b53ba35b24eac24901ff99475ee8e.ctex"
+uid="uid://by21p5idcjamq"
+path="res://.godot/imported/_r3.png-03e1724d2c6d5b0f1921e8ad106b9574.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/enemies/enemy_barbarian.png"
-dest_files=["res://.godot/imported/enemy_barbarian.png-b47b53ba35b24eac24901ff99475ee8e.ctex"]
+source_file="res://_r3.png"
+dest_files=["res://.godot/imported/_r3.png-03e1724d2c6d5b0f1921e8ad106b9574.ctex"]
 
 [params]
 

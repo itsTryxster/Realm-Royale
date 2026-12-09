@@ -8,7 +8,8 @@ enum Type {
 	MOSS_GOLEM,
 	YELLOW_FIGHTER,
 	EXECUTIONER,
-	ARMORED_KNIGHT
+	ARMORED_KNIGHT,
+	EYEBAT,
 }
 
 const ENEMY_NAMES = [
@@ -17,7 +18,8 @@ const ENEMY_NAMES = [
 	"Plague Fiend",
 	"Ember Imp",
 	"Archdemon",
-	"Steel Demon"
+	"Steel Demon",
+	"Eyebat",
 ]
 
 const BLOOD_SHEETS := {
@@ -36,6 +38,57 @@ const DEMON_SHEETS := {
 	"attack02": {"tex": preload("res://sprites/enemies_new/demon/Demon_A_Attack02.png"), "frames": 7, "fps": 15.0, "loop": false},
 	"hurt": {"tex": preload("res://sprites/enemies_new/demon/Demon_A_Hurt.png"), "frames": 4, "fps": 14.0, "loop": false},
 	"death": {"tex": preload("res://sprites/enemies_new/demon/Demon_A_Death.png"), "frames": 4, "fps": 10.0, "loop": false},
+}
+
+const EYEBAT_SHEETS := {
+	"idle": {
+		"textures": [
+			preload("res://sprites/enemies_free/eyebat/eyebat-move1.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-move2.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-move3.png"),
+		],
+		"fps": 8.0, "loop": true,
+	},
+	"walk": {
+		"textures": [
+			preload("res://sprites/enemies_free/eyebat/eyebat-move1.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-move2.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-move3.png"),
+		],
+		"fps": 11.0, "loop": true,
+	},
+	"attack01": {
+		"textures": [
+			preload("res://sprites/enemies_free/eyebat/eyebat-atk1.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-atk2.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-atk3.png"),
+		],
+		"fps": 12.0, "loop": false,
+	},
+	"attack02": {
+		"textures": [
+			preload("res://sprites/enemies_free/eyebat/eyebat-atk1.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-atk2.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-atk3.png"),
+		],
+		"fps": 12.0, "loop": false,
+	},
+	"hurt": {
+		"textures": [preload("res://sprites/enemies_free/eyebat/eyebat-dead1.png")],
+		"fps": 10.0, "loop": false,
+	},
+	"death": {
+		"textures": [
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead1.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead2.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead3.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead4.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead5.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead6.png"),
+			preload("res://sprites/enemies_free/eyebat/eyebat-dead7.png"),
+		],
+		"fps": 12.0, "loop": false,
+	},
 }
 
 const HEART_SCENE := preload("res://heart_pickup.tscn")
@@ -72,12 +125,16 @@ const VFX_CONFIGS := {
 		"cols": 7, "rows": 6, "frames": 42, "frame_ms": 30.0,
 		"scale": Vector2(0.46, 0.46), "directional": false, "offset": Vector2(0.0, -85.0), "reach": 92.0,
 	},
+	Type.EYEBAT: {
+		"tex": preload("res://stylized-vfx-pack-17-effects/fireball-2d/flipbook/fireball-2d_alpha.png"),
+		"cols": 5, "rows": 5, "frames": 25, "frame_ms": 34.0,
+		"scale": Vector2(0.28, 0.28), "directional": true, "offset": Vector2(120.0, 0.0), "reach": 78.0,
+	},
 }
 
 const VFX_HIT_TEX := preload("res://stylized-vfx-pack-17-effects/sword-slash-hit-2d/flipbook/sword-slash-hit-2d_alpha.png")
 
-static var _blood_frames: SpriteFrames = null
-static var _demon_frames: SpriteFrames = null
+static var _species_frames_cache: Dictionary = {}
 
 signal defeated(enemy: Enemy)
 signal health_changed(enemy: Enemy, current_hp: int, max_hp: int)
@@ -99,8 +156,10 @@ var is_dead: bool = false
 var knockback_timer: float = 0.0
 var knockback_resistance: float = 1.0
 var target: Node2D = null
+var stage_level: int = 1
 
 var _attack_cooldown: float = 1.2
+var _attack_cooldown_multiplier: float = 1.0
 var _windup_timer: float = 0.0
 var _strike_timer: float = 0.0
 var _hurt_anim_timer: float = 0.0
@@ -132,40 +191,52 @@ func _ready() -> void:
 	update_visual()
 	update_label()
 
-static func _get_species_frames(use_demon: bool) -> SpriteFrames:
-	if use_demon and _demon_frames != null:
-		return _demon_frames
-	if not use_demon and _blood_frames != null:
-		return _blood_frames
+static func _get_species_frames(species_key: String) -> SpriteFrames:
+	if _species_frames_cache.has(species_key):
+		return _species_frames_cache[species_key]
 
-	var sheet_map: Dictionary = DEMON_SHEETS if use_demon else BLOOD_SHEETS
+	var sheet_map: Dictionary = BLOOD_SHEETS
+	match species_key:
+		"demon":
+			sheet_map = DEMON_SHEETS
+		"eyebat":
+			sheet_map = EYEBAT_SHEETS
+
 	var sf := SpriteFrames.new()
 	for anim_name in sheet_map.keys():
 		var cfg: Dictionary = sheet_map[anim_name]
 		sf.add_animation(anim_name)
 		sf.set_animation_loop(anim_name, bool(cfg["loop"]))
 		sf.set_animation_speed(anim_name, float(cfg["fps"]))
-		var tex: Texture2D = cfg["tex"]
-		var count: int = int(cfg["frames"])
-		for i in range(count):
-			var at := AtlasTexture.new()
-			at.atlas = tex
-			at.region = Rect2(i * 100, 0, 100, 100)
-			sf.add_frame(anim_name, at)
+		if cfg.has("textures"):
+			for tex in cfg["textures"]:
+				sf.add_frame(anim_name, tex)
+		else:
+			var tex: Texture2D = cfg["tex"]
+			var count: int = int(cfg["frames"])
+			for i in range(count):
+				var at := AtlasTexture.new()
+				at.atlas = tex
+				at.region = Rect2(i * 100, 0, 100, 100)
+				sf.add_frame(anim_name, at)
 
-	if use_demon:
-		_demon_frames = sf
-	else:
-		_blood_frames = sf
+	_species_frames_cache[species_key] = sf
 	return sf
 
-func _uses_demon_appearance() -> bool:
-	return enemy_type == Type.BARBARIAN or enemy_type == Type.YELLOW_FIGHTER or enemy_type == Type.ARMORED_KNIGHT or enemy_type == Type.EXECUTIONER
+func _get_species_key() -> String:
+	match enemy_type:
+		Type.EYEBAT:
+			return "eyebat"
+		Type.BARBARIAN, Type.YELLOW_FIGHTER, Type.ARMORED_KNIGHT, Type.EXECUTIONER:
+			return "demon"
+		_:
+			return "blood"
 
 func _apply_type_stats() -> void:
 	_base_tint = Color.WHITE
 	_attack_anim_name = &"attack01"
 	var base_scale := 3.2
+	var y_offset_factor := -10.0
 
 	match enemy_type:
 		Type.RED_HOOD:
@@ -206,21 +277,55 @@ func _apply_type_stats() -> void:
 			knockback_resistance = 0.65
 			base_scale = 3.45
 			_base_tint = Color(0.68, 0.80, 1.10)
+		Type.EYEBAT:
+			max_health = 300 if is_boss else 85
+			move_speed = 132.0 if is_boss else 166.0
+			stop_distance = 56.0 if is_boss else 40.0
+			knockback_resistance = 0.38 if is_boss else 1.2
+			base_scale = 2.65
+			y_offset_factor = -12.0 if is_boss else -11.0
+			_base_tint = Color(1.22, 0.70, 0.98) if is_boss else Color(1.05, 0.95, 1.15)
+	var health_multiplier := 1.0
+	var speed_multiplier := 1.0
+	_attack_cooldown_multiplier = 1.0
+	match clampi(stage_level, 1, 6):
+		2:
+			health_multiplier = 1.35
+			speed_multiplier = 1.12
+			_attack_cooldown_multiplier = 0.82
+		3:
+			health_multiplier = 1.75
+			speed_multiplier = 1.22
+			_attack_cooldown_multiplier = 0.72
+		4:
+			health_multiplier = 2.20
+			speed_multiplier = 1.32
+			_attack_cooldown_multiplier = 0.62
+		5:
+			health_multiplier = 2.70
+			speed_multiplier = 1.40
+			_attack_cooldown_multiplier = 0.55
+		6:
+			health_multiplier = 3.25
+			speed_multiplier = 1.48
+			_attack_cooldown_multiplier = 0.48
+	max_health = roundi(max_health * health_multiplier)
+	move_speed *= speed_multiplier
 
 	if is_boss:
-		base_scale = 4.4
+		base_scale = 5.0 if enemy_type == Type.EYEBAT else 4.4
 		if label:
-			label.position.y = -118.0
+			label.position.y = -146.0 if enemy_type == Type.EYEBAT else -118.0
 			label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
 		if hp_bar:
-			hp_bar.offset_left = -42.0
-			hp_bar.offset_right = 42.0
-			hp_bar.offset_top = -99.0
-			hp_bar.offset_bottom = -89.0
+			hp_bar.offset_left = -46.0 if enemy_type == Type.EYEBAT else -42.0
+			hp_bar.offset_right = 46.0 if enemy_type == Type.EYEBAT else 42.0
+			hp_bar.offset_top = -126.0 if enemy_type == Type.EYEBAT else -99.0
+			hp_bar.offset_bottom = -116.0 if enemy_type == Type.EYEBAT else -89.0
 
 	if sprite:
 		sprite.scale = Vector2(base_scale, base_scale)
-		sprite.position = Vector2(0, -10.0 * base_scale)
+		sprite.position = Vector2(0, y_offset_factor * base_scale)
 		sprite.modulate = _base_tint
 
 func update_visual() -> void:
@@ -230,7 +335,7 @@ func update_visual() -> void:
 		label = get_node_or_null("Label")
 
 	if sprite:
-		sprite.sprite_frames = _get_species_frames(_uses_demon_appearance())
+		sprite.sprite_frames = _get_species_frames(_get_species_key())
 		sprite.play("idle")
 
 	update_label()
@@ -240,7 +345,7 @@ func update_label() -> void:
 		label = get_node_or_null("Label")
 	if not hp_bar:
 		hp_bar = get_node_or_null("HPBar")
-	var type_idx = int(enemy_type)
+	var type_idx := clampi(int(enemy_type), 0, ENEMY_NAMES.size() - 1)
 	if label:
 		var prefix := "BOSS: " if is_boss else ""
 		label.text = "%s%s" % [prefix, ENEMY_NAMES[type_idx]]
@@ -253,7 +358,7 @@ func set_aggro(player_node: Node2D) -> void:
 		return
 	target = player_node
 	is_aggroed = true
-	_attack_cooldown = randf_range(0.5, 1.3)
+	_attack_cooldown = randf_range(0.5, 1.3) * _attack_cooldown_multiplier
 
 func take_damage(amount: int, knockback_dir = 1) -> void:
 	if Engine.is_editor_hint() or is_dead:
@@ -428,7 +533,7 @@ func _process_combat_ai(delta: float) -> void:
 	if _attack_cooldown <= 0.0 and dist <= attack_trigger_dist:
 		_windup_timer = 0.36 if is_boss else 0.30
 		_strike_dir = dir_to_target
-		_attack_cooldown = 1.65 if is_boss else (2.1 if _is_charger() else 1.35)
+		_attack_cooldown = (1.65 if is_boss else (2.1 if _is_charger() else 1.35)) * _attack_cooldown_multiplier
 		_spawn_attack_vfx()
 		if sprite:
 			sprite.flip_h = (_strike_dir.x < 0)
@@ -452,7 +557,7 @@ func _process_combat_ai(delta: float) -> void:
 			sprite.flip_h = (dir_to_target.x < 0)
 
 func _is_charger() -> bool:
-	return is_boss or enemy_type == Type.BARBARIAN or enemy_type == Type.YELLOW_FIGHTER
+	return is_boss or enemy_type == Type.BARBARIAN or enemy_type == Type.YELLOW_FIGHTER or enemy_type == Type.EYEBAT
 
 func _update_animations() -> void:
 	if not sprite or is_dead or _hurt_anim_timer > 0.0:
