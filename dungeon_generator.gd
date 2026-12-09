@@ -1260,7 +1260,7 @@ func _spawn_room_props(r: Dictionary) -> void:
 
 			_spawn_fx(Vector2i(cx - 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
 			_spawn_fx(Vector2i(cx + 2, iy0 + 1), DungeonFx.FxKind.CANDLES_TRIPLE)
-			_spawn_fx(Vector2i(ix1 - 3, iy0), DungeonFx.FxKind.BRAZIER_SMALL)
+			_spawn_fx(Vector2i(ix1 - 2, iy0), DungeonFx.FxKind.BRAZIER_SMALL)
 			_spawn_fx(Vector2i(ix0 + 3, iy1), DungeonFx.FxKind.BRAZIER_SMALL)
 
 		RoomKind.EMBER:

@@ -33,7 +33,13 @@ func _ready() -> void:
 	play("burn")
 	frame = randi() % max(1, sprite_frames.get_frame_count("burn"))
 	if creepy_crypt_style:
-		scale = Vector2(3.4, 3.4) if kind == FxKind.WALL_TORCH else Vector2(3.2, 3.2)
+		if kind == FxKind.WALL_TORCH:
+			scale = Vector2(3.4, 3.4)
+		elif kind == FxKind.CANDLES_TRIPLE:
+			scale = Vector2(2.6, 2.6)
+			offset = Vector2(0, -10)
+		else:
+			scale = Vector2(3.2, 3.2)
 	elif kind == FxKind.BRAZIER_LARGE or kind == FxKind.BRAZIER_SMALL:
 		scale = Vector2(1.45, 1.45)
 	elif kind == FxKind.WALL_TORCH:
@@ -79,7 +85,7 @@ static func _get_or_build_frames(fx_kind: FxKind, use_crypt: bool = false) -> Sp
 				for c in range(3):
 					var at := AtlasTexture.new()
 					at.atlas = CRYPT_CANDLES_SHEET
-					at.region = Rect2(c * 16, 16, 16, 16)
+					at.region = Rect2(c * 16, 16, 16, 32)
 					sf.add_frame("burn", at)
 			_:
 				for c in range(3):
