@@ -160,6 +160,7 @@ var is_aggroed: bool = false
 var is_dead: bool = false
 var knockback_timer: float = 0.0
 var knockback_resistance: float = 1.0
+var _knockback_immunity_timer: float = 0.0
 var target: Node2D = null
 var stage_level: int = 1
 
@@ -393,11 +394,12 @@ func take_damage(amount: int, knockback_dir = 1, is_dot: bool = false) -> void:
 	if not is_boss and not is_dot:
 		_windup_timer = 0.0
 		_strike_timer = 0.0
+		queue_redraw()
 		if is_instance_valid(_active_vfx):
 			_active_vfx.queue_free()
 			_active_vfx = null
 
-	var has_knockback := not is_dot
+	var has_knockback := not is_dot and _knockback_immunity_timer <= 0.0
 	var kdir := Vector2.ZERO
 	if has_knockback:
 		if knockback_dir is Vector2:
@@ -412,9 +414,8 @@ func take_damage(amount: int, knockback_dir = 1, is_dot: bool = false) -> void:
 
 	if has_knockback:
 		knockback_timer = 0.16
+		_knockback_immunity_timer = 1.0
 		velocity = kdir * (225.0 * knockback_resistance)
-	else:
-		knockback_timer = 0.0
 
 	if not is_dot:
 		_hurt_anim_timer = 0.25
@@ -623,6 +624,9 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if _knockback_immunity_timer > 0.0:
+		_knockback_immunity_timer = maxf(0.0, _knockback_immunity_timer - delta)
+
 	if knockback_timer > 0.0:
 		knockback_timer -= delta
 		velocity = velocity.move_toward(Vector2.ZERO, 750.0 * delta)
@@ -676,12 +680,17 @@ func _process_combat_ai(delta: float) -> void:
 	if _windup_timer > 0.0:
 		_windup_timer -= delta
 		velocity = velocity.move_toward(-_strike_dir * 35.0, 900.0 * delta)
+		queue_redraw()
 		if _windup_timer <= 0.0:
 			_strike_timer = 0.22 if _is_charger() else 0.16
 			_strike_hit_done = false
 			_active_vfx = null
+			queue_redraw()
+			_spawn_attack_vfx()
 			if sprite:
 				sprite.modulate = _get_effective_tint()
+				sprite.flip_h = (_strike_dir.x < 0)
+				sprite.play(_pick_attack_animation())
 		return
 
 	if _strike_timer > 0.0:
@@ -701,14 +710,14 @@ func _process_combat_ai(delta: float) -> void:
 
 	_attack_cooldown = max(0.0, _attack_cooldown - delta)
 	if _attack_cooldown <= 0.0 and dist <= attack_trigger_dist:
-		_windup_timer = 0.36 if is_boss else 0.30
+		_windup_timer = 0.45 if is_boss else 0.38
 		_strike_dir = dir_to_target
 		_attack_cooldown = (1.65 if is_boss else (2.1 if _is_charger() else 1.35)) * _attack_cooldown_multiplier
-		_spawn_attack_vfx()
 		if sprite:
 			sprite.flip_h = (_strike_dir.x < 0)
-			var anim_to_play := _pick_attack_animation()
-			sprite.play(anim_to_play)
+			if sprite.animation != &"idle":
+				sprite.play(&"idle")
+		queue_redraw()
 		return
 
 	var cur_speed := _get_effective_move_speed()
@@ -724,6 +733,19 @@ func _process_combat_ai(delta: float) -> void:
 		velocity = velocity.move_toward(strafe_dir * (cur_speed * 0.55), acceleration * delta)
 		if sprite and abs(dir_to_target.x) > 0.05:
 			sprite.flip_h = (dir_to_target.x < 0)
+
+func _draw() -> void:
+	if _windup_timer <= 0.0 or is_dead:
+		return
+	var start := Vector2(0.0, -16.0)
+	var traj_len := 220.0 if (is_boss or _is_charger()) else 96.0
+	var half_w := 24.0 if is_boss else 16.0
+	var flash := 0.25 + 0.75 * absf(sin(Time.get_ticks_msec() * 0.028))
+	draw_set_transform(start, _strike_dir.angle(), Vector2.ONE)
+	var rect := Rect2(0.0, -half_w, traj_len, half_w * 2.0)
+	draw_rect(rect, Color(1.0, 0.12, 0.12, 0.35 * flash), true)
+	draw_rect(rect, Color(1.0, 0.3, 0.3, 0.9 * flash), false, 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _pick_attack_animation() -> StringName:
 	if sprite and sprite.sprite_frames:

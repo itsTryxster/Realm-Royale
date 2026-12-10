@@ -34,7 +34,7 @@ func activate() -> void:
 		sprite.play(&"idle")
 		sprite.scale = Vector2(0.25, 0.25)
 		var tw := create_tween()
-		tw.tween_property(sprite, "scale", Vector2(2.0, 2.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sprite, "scale", Vector2(1.0, 1.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_refresh_prompt()
 
 

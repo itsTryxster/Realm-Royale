@@ -39,7 +39,7 @@
 [ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0036.png" id="37_tex"]
 [ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0037.png" id="38_tex"]
 [ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0038.png" id="39_tex"]
-[ext_resource type="Texture2D" path="res://sprites/weapons/full_swords.png" id="40_swords"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/common_sword.png" id="40_swords"]
 [ext_resource type="Texture2D" path="res://sprites/weapons/sword_slash_sheet.png" id="41_slash_sheet"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_player"]
@@ -417,8 +417,8 @@ position = Vector2(0, -18)
 texture_filter = 1
 position = Vector2(22, 0)
 rotation = 0.785398
-scale = Vector2(2.1, 2.1)
-texture = SubResource("AtlasTexture_sword")
+scale = Vector2(1.15, 1.15)
+texture = ExtResource("40_swords")
 
 [node name="SlashVFX" type="AnimatedSprite2D" parent="WeaponPivot"]
 visible = false

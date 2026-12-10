@@ -504,7 +504,8 @@ func clear_dungeon() -> void:
 func generate_dungeon(room_count: int = 7, level: int = 1) -> Dictionary:
 	_current_level = clampi(level, 1, MAX_LEVEL)
 	clear_dungeon()
-	rng.randomize()
+	randomize()
+	rng.seed = randi() ^ Time.get_ticks_usec()
 	if _current_level == 7:
 		_build_level7_layout()
 	else:
@@ -1423,12 +1424,6 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_trap(Vector2i(ix1 - 2, cy + 2), 1)
 			_spawn_trap(Vector2i(ix1 - 2, cy - 2), 2)
 			_spawn_trap(Vector2i(ix0 + 2, cy + 2), 1)
-			if _current_level == 6 and _props_root:
-				var portal := LEVEL6_PORTAL_SCENE.instantiate() as Level6Portal
-				if portal:
-					portal.position = _tile_to_world(Vector2i(cx, cy - 1))
-					_props_root.add_child(portal)
-					level6_portal = portal
 
 func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 	if not _enemies_root:
@@ -1772,6 +1767,13 @@ func get_cleared_combat_room_counts() -> Vector2i:
 			if r.get("cleared", false):
 				cleared += 1
 	return Vector2i(cleared, total)
+
+func get_boss_room_center_pos() -> Vector2:
+	for g in rooms.keys():
+		var r: Dictionary = rooms[g]
+		if r.get("kind", -1) == RoomKind.BOSS:
+			return r.get("center_world", Vector2.ZERO)
+	return Vector2.ZERO
 
 func get_boss_entrance_outside_pos() -> Vector2:
 	if _current_level == 7 and rooms.has(Vector2i.ZERO):

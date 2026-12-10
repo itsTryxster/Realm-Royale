@@ -68,7 +68,7 @@ func _try_hit_body(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		_hit_ids[id] = true
 		if damage > 0:
-			body.take_damage(damage, direction)
+			body.take_damage(damage, Vector2.ZERO)
 		if apply_slow and body.has_method("apply_slow"):
 			body.apply_slow(slow_multiplier, slow_duration)
 

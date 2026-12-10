@@ -479,31 +479,21 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 			if _pending_boss_chest and not _boss_reward_active:
 				show_banner("OPEN THE BOSS REWARD CHEST!", Color(0.95, 0.82, 0.35))
 			return
-		if _current_level == 6:
-			if not _level6_clear_played and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
-				_level6_clear_played = true
-				_fade_out_all_bgm()
-				if boss_panel:
-					boss_panel.visible = false
-				get_tree().paused = true
-				_level1_clear_cutscene.start_cutscene(6)
-			else:
-				show_banner("ALL ROOMS CLEARED! ENTER THE PORTAL!", Color(0.55, 0.88, 1.0))
-			return
-		_game_ended = true
-		_fade_out_all_bgm()
-		if boss_panel:
-			boss_panel.visible = false
-		get_tree().paused = true
 		var should_play_clear := (_current_level == 1) or (_current_level == 3 and not _level3_clear_played) or (_current_level == 6 and not _level6_clear_played)
 		if should_play_clear and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+			_fade_out_all_bgm()
+			if boss_panel:
+				boss_panel.visible = false
+			get_tree().paused = true
 			if _current_level == 3:
 				_level3_clear_played = true
 			elif _current_level == 6:
 				_level6_clear_played = true
 			_level1_clear_cutscene.start_cutscene(_current_level)
 		else:
-			_show_win_overlay()
+			if boss_panel:
+				boss_panel.visible = false
+			show_banner("ALL ROOMS CLEARED! ENTER THE PORTAL!", Color(0.55, 0.88, 1.0))
 
 func get_enemies_remaining() -> int:
 	return _enemies_remaining
@@ -766,11 +756,10 @@ func _on_level1_clear_cutscene_finished() -> void:
 			level7_portal_ready.emit()
 			show_banner("THE PORTAL TO AETHELGARD HAS OPENED!", Color(0.55, 0.88, 1.0))
 		return
-	if _current_level == 6:
+	if _current_level < MAX_LEVEL:
 		get_tree().paused = false
 		_play_normal_bgm_immediate()
-		level6_portal_ready.emit()
-		show_banner("THE ARCANE PORTAL HAS OPENED!", Color(0.55, 0.88, 1.0))
+		show_banner("ENTER THE PORTAL TO ADVANCE!", Color(0.55, 0.88, 1.0))
 		return
 	if _game_ended or (_enemies_remaining <= 0 and not _pending_boss_chest and not _boss_reward_active):
 		_show_win_overlay()

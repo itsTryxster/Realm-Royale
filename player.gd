@@ -7,15 +7,14 @@ class_name Player
 
 const HIT_SPARK_VFX := preload("res://hit_spark_vfx.tscn")
 const SMOKE_PUFF_VFX := preload("res://smoke_puff_vfx.tscn")
-const FULL_SWORDS_TEX := preload("res://sprites/weapons/full_swords.png")
+const COMMON_SWORD_TEX := preload("res://sprites/weapons/common_sword.png")
+const RARE_SWORD_TEX := preload("res://sprites/weapons/rare_sword.png")
+const EPIC_SWORD_TEX := preload("res://sprites/weapons/epic_sword.png")
+const LEGENDARY_SWORD_TEX := preload("res://sprites/weapons/legendary_sword.png")
 const SLASH_WAVE_SCRIPT := preload("res://slash_wave.gd")
 
-const SWORD_REGION_DEFAULT := Rect2(64, 16, 16, 16)
-const SWORD_REGION_WATER := Rect2(64, 112, 16, 16)
-const SWORD_REGION_FIRE := Rect2(64, 96, 16, 16)
-const SWORD_REGION_EARTH := Rect2(64, 16, 16, 16)
-
-const BASE_SWORD_SCALE := Vector2(2.1, 2.1)
+const BASE_SWORD_SCALE := Vector2(1.15, 1.15)
+const BASE_SWORD_64_SCALE := Vector2(0.575, 0.575)
 const BASE_SLASH_SCALE := Vector2(1.24, 1.24)
 const BASE_SLASH_POS_X := 43.0
 const BASE_HITBOX_SIZE := Vector2(114.0, 102.0)
@@ -76,7 +75,6 @@ var last_facing_dir: Vector2 = Vector2.DOWN
 var attack_dir: Vector2 = Vector2.RIGHT
 
 var _hit_this_swing: Dictionary = {}
-var _healed_this_swing: bool = false
 var _dash_phased_enemies: Array[Node] = []
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _shake_timer: float = 0.0
@@ -117,7 +115,6 @@ func reset_for_new_run(spawn_pos: Vector2, reset_progression: bool = false) -> v
 	dash_timer = 0.0
 	_set_enemy_phase(false)
 	_hit_this_swing.clear()
-	_healed_this_swing = false
 	_combo_step = 0
 	if slash_vfx:
 		slash_vfx.visible = false
@@ -133,7 +130,7 @@ func reset_for_new_run(spawn_pos: Vector2, reset_progression: bool = false) -> v
 	else:
 		max_shield = 0
 		shield = 0
-		max_hearts = BASE_MAX_HEARTS + (EARTH_BONUS_HEARTS if active_element == "earth" else 0)
+		max_hearts = BASE_MAX_HEARTS + (EARTH_BONUS_HEARTS if unlocked_elements.has("earth") else 0)
 	hearts = max_hearts
 	_apply_sword_visuals()
 	disable_hitbox()
@@ -155,7 +152,7 @@ func equip_element(element_id: String) -> void:
 		element_id = "normal"
 	var prev_max := max_hearts
 	active_element = element_id
-	max_hearts = BASE_MAX_HEARTS + (EARTH_BONUS_HEARTS if active_element == "earth" else 0)
+	max_hearts = BASE_MAX_HEARTS + (EARTH_BONUS_HEARTS if unlocked_elements.has("earth") else 0)
 	if max_hearts > prev_max:
 		hearts = min(max_hearts, hearts + (max_hearts - prev_max))
 	else:
@@ -168,42 +165,41 @@ func equip_element(element_id: String) -> void:
 	active_element_changed.emit(active_element)
 
 func _apply_sword_visuals() -> void:
-	var is_big_sword := (active_element == "fire" or active_element == "earth")
+	var is_big_sword := (unlocked_elements.has("fire") or unlocked_elements.has("earth"))
 	_sword_reach_scale = BIG_SWORD_SCALE_MULT if is_big_sword else 1.0
 
-	var sword_region := SWORD_REGION_DEFAULT
+	var sword_tex: Texture2D = COMMON_SWORD_TEX
+	var sword_base_scale := BASE_SWORD_SCALE
 	var sword_modulate := Color.WHITE
 	var slash_modulate := Color.WHITE
 	_element_fx_color = Color.WHITE
 
+	var last_unlocked := unlocked_elements[unlocked_elements.size() - 1] if not unlocked_elements.is_empty() else active_element
+	match last_unlocked:
+		"water":
+			sword_tex = RARE_SWORD_TEX
+			sword_base_scale = BASE_SWORD_64_SCALE
+		"fire":
+			sword_tex = EPIC_SWORD_TEX
+			sword_base_scale = BASE_SWORD_64_SCALE
+		"earth":
+			sword_tex = LEGENDARY_SWORD_TEX
+			sword_base_scale = BASE_SWORD_64_SCALE
+
 	match active_element:
 		"water":
-			sword_region = SWORD_REGION_WATER
-			sword_modulate = Color(0.82, 0.95, 1.0)
 			slash_modulate = Color(0.35, 0.8, 1.0)
 			_element_fx_color = slash_modulate
 		"fire":
-			sword_region = SWORD_REGION_FIRE
-			sword_modulate = Color(1.0, 0.78, 0.62)
 			slash_modulate = Color(1.0, 0.45, 0.2)
 			_element_fx_color = slash_modulate
 		"earth":
-			sword_region = SWORD_REGION_EARTH
-			sword_modulate = Color(0.85, 0.72, 0.35)
 			slash_modulate = Color(0.85, 0.72, 0.35)
-			_element_fx_color = sword_modulate
+			_element_fx_color = slash_modulate
 
 	if weapon_sprite:
-		var atlas := weapon_sprite.texture as AtlasTexture
-		if atlas == null or atlas.atlas != FULL_SWORDS_TEX:
-			atlas = AtlasTexture.new()
-			atlas.atlas = FULL_SWORDS_TEX
-			weapon_sprite.texture = atlas
-		else:
-			atlas = atlas.duplicate() as AtlasTexture
-			weapon_sprite.texture = atlas
-		atlas.region = sword_region
-		weapon_sprite.scale = BASE_SWORD_SCALE * _sword_reach_scale
+		weapon_sprite.texture = sword_tex
+		weapon_sprite.scale = sword_base_scale * _sword_reach_scale
 		weapon_sprite.modulate = sword_modulate
 
 	if slash_vfx:
@@ -473,7 +469,6 @@ func start_attack() -> void:
 	current_state = State.ATTACK
 	attack_timer = attack_duration
 	_hit_this_swing.clear()
-	_healed_this_swing = false
 	_combo_step = (_combo_step % 3) + 1
 	var to_mouse = get_global_mouse_position() - (global_position + Vector2(0.0, -18.0))
 	if to_mouse.length() > 1.0:
@@ -487,7 +482,7 @@ func start_attack() -> void:
 		slash_vfx.flip_v = (attack_dir.x < 0)
 		slash_vfx.frame = 0
 		slash_vfx.play("slash")
-	if active_element == "water" and _combo_step == 3:
+	if unlocked_elements.has("water") and _combo_step == 3:
 		_spawn_combo_slash_wave()
 	SFX.play("sword_swing")
 	if sprite:
@@ -498,7 +493,8 @@ func _spawn_combo_slash_wave() -> void:
 	if not get_parent():
 		return
 	var wave: SlashWave = SLASH_WAVE_SCRIPT.new()
-	wave.setup(attack_dir, 0, true, _sword_reach_scale, Color(0.35, 0.8, 1.0))
+	var wave_damage := maxi(1, int(round(attack_damage * 0.5)))
+	wave.setup(attack_dir, wave_damage, true, _sword_reach_scale, Color(0.35, 0.8, 1.0))
 	wave.global_position = global_position + Vector2(0.0, -18.0) + attack_dir * (26.0 * _sword_reach_scale)
 	get_parent().add_child(wave)
 
@@ -591,14 +587,12 @@ func _try_hit_body(body: Node2D) -> void:
 		return
 	if body.has_method("take_damage"):
 		_hit_this_swing[id] = true
-		var knock_vec := Vector2.ZERO if (active_element == "normal" or active_element == "water") else attack_dir
+		var knock_vec := attack_dir if (unlocked_elements.has("fire") or unlocked_elements.has("earth")) else Vector2.ZERO
 		body.take_damage(attack_damage, knock_vec)
-		if active_element == "fire" and body.has_method("apply_burn"):
+		if unlocked_elements.has("fire") and body.has_method("apply_burn"):
 			body.apply_burn(8, 3.0, 0.6)
-		elif active_element == "earth" and body is Enemy and not _healed_this_swing:
-			_healed_this_swing = true
-			if hearts < max_hearts:
-				heal(1)
+		if unlocked_elements.has("earth") and body is Enemy and hearts < max_hearts and randf() < 0.10:
+			heal(1)
 		_spawn_hit_spark(body.global_position + Vector2(0.0, -22.0))
 		_trigger_shake(3.0, 0.09)
 
@@ -609,6 +603,6 @@ func _spawn_hit_spark(world_pos: Vector2) -> void:
 	if spark:
 		spark.global_position = world_pos
 		spark.rotation = attack_dir.angle()
-		spark.scale = Vector2.ONE * (1.25 if (active_element == "fire" or active_element == "earth") else 1.0)
+		spark.scale = Vector2.ONE * (1.25 if (unlocked_elements.has("fire") or unlocked_elements.has("earth")) else 1.0)
 		spark.modulate = _element_fx_color
 		get_parent().add_child(spark)

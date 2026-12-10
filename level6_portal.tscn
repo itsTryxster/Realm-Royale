@@ -1,70 +1,61 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://level6_portal.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/dungeon/props/PORTAL BLUE-Sheet.png" id="2_sheet"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_0"]
-atlas = ExtResource("2_sheet")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_1"]
-atlas = ExtResource("2_sheet")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_2"]
-atlas = ExtResource("2_sheet")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_3"]
-atlas = ExtResource("2_sheet")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_4"]
-atlas = ExtResource("2_sheet")
-region = Rect2(256, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_5"]
-atlas = ExtResource("2_sheet")
-region = Rect2(320, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_6"]
-atlas = ExtResource("2_sheet")
-region = Rect2(384, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_portal_7"]
-atlas = ExtResource("2_sheet")
-region = Rect2(448, 0, 64, 64)
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_00.png" id="2_f0"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_01.png" id="3_f1"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_02.png" id="4_f2"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_03.png" id="5_f3"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_04.png" id="6_f4"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_05.png" id="7_f5"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_06.png" id="8_f6"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_07.png" id="9_f7"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_08.png" id="10_f8"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_09.png" id="11_f9"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_10.png" id="12_f10"]
+[ext_resource type="Texture2D" path="res://assets/dungeon/props/portal_arcane/portal_arcane_11.png" id="13_f11"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_portal"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_0")
+"texture": ExtResource("2_f0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_1")
+"texture": ExtResource("3_f1")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_2")
+"texture": ExtResource("4_f2")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_3")
+"texture": ExtResource("5_f3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_4")
+"texture": ExtResource("6_f4")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_5")
+"texture": ExtResource("7_f5")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_6")
+"texture": ExtResource("8_f6")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_portal_7")
+"texture": ExtResource("9_f7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_f8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_f9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_f10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_f11")
 }],
 "loop": true,
 "name": &"idle",
-"speed": 10.0
+"speed": 12.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_portal"]
@@ -78,8 +69,7 @@ script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
-position = Vector2(0, -48)
-scale = Vector2(2, 2)
+position = Vector2(0, -24)
 sprite_frames = SubResource("SpriteFrames_portal")
 animation = &"idle"
 
@@ -90,9 +80,9 @@ shape = SubResource("CircleShape2D_portal")
 [node name="PromptLabel" type="Label" parent="."]
 visible = false
 offset_left = -80.0
-offset_top = -124.0
+offset_top = -96.0
 offset_right = 80.0
-offset_bottom = -102.0
+offset_bottom = -74.0
 theme_override_colors/font_color = Color(0.55, 0.88, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
 theme_override_constants/shadow_offset_x = 1

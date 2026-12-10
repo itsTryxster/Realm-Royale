@@ -11,11 +11,13 @@ class_name MainGame
 
 const MAX_LEVEL := 7
 const CHEST_SCENE := preload("res://chest.tscn")
+const STAGE_PORTAL_SCENE := preload("res://level6_portal.tscn")
 
 var _current_level: int = 1
 var _reset_progression_next_build: bool = false
 var _pending_boss_chest_count: int = 0
 var _pending_boss_warp_level: int = 0
+var _stage_portal: Level6Portal = null
 
 func _ready() -> void:
 	if hud:
@@ -45,6 +47,7 @@ func _on_new_run_requested() -> void:
 	_build_run()
 
 func _on_restart_requested() -> void:
+	randomize()
 	_build_run()
 
 func _on_next_level_requested() -> void:
@@ -67,13 +70,11 @@ func _build_run() -> void:
 		return
 
 	_pending_boss_chest_count = 0
+	_stage_portal = null
+	if player:
+		player.global_position = Vector2(-99999, -99999)
 	var room_count := 7 + (_current_level - 1) * 2
 	var info := generator.generate_dungeon(room_count, _current_level)
-
-	# Wait one idle frame for queued-free old enemies to clear before wiring new ones
-	call_deferred("_wire_run_entities", info)
-
-func _wire_run_entities(info: Dictionary) -> void:
 	var warp_level := _pending_boss_warp_level
 	_pending_boss_warp_level = 0
 	var spawn_target: Vector2 = info.get("spawn_pos", Vector2(450, 440))
@@ -81,26 +82,21 @@ func _wire_run_entities(info: Dictionary) -> void:
 		var outside_pos := generator.get_boss_entrance_outside_pos()
 		if outside_pos != Vector2.ZERO:
 			spawn_target = outside_pos
-
 	if player:
 		player.reset_for_new_run(spawn_target, _reset_progression_next_build)
 	_reset_progression_next_build = false
+
+	# Wait one idle frame for queued-free old enemies to clear before wiring new ones
+	call_deferred("_wire_run_entities", info, warp_level, spawn_target)
+
+func _wire_run_entities(info: Dictionary, warp_level: int = 0, spawn_target: Vector2 = Vector2.ZERO) -> void:
 	if hud:
 		hud.set_dungeon_info(info)
 		if warp_level > 0:
 			print("[DEBUG] Warped outside Level %d Boss Room at %s" % [warp_level, str(spawn_target)])
 			hud.show_banner("DEBUG: LV %d BOSS ENTRANCE" % warp_level, Color(0.95, 0.78, 0.28))
 		elif player:
-			var elemental_unlocked: Array[String] = []
-			for elem in player.unlocked_elements:
-				if elem != "normal":
-					elemental_unlocked.append(elem)
-			if elemental_unlocked.size() >= 2:
-				hud.show_element_select_overlay(elemental_unlocked, player.active_element, _current_level)
-			elif elemental_unlocked.size() == 1:
-				player.equip_element(elemental_unlocked[0])
-			else:
-				player.equip_element("normal")
+			player.equip_element(player.active_element)
 
 	if enemies_root:
 		_wire_enemy_list(enemies_root.get_children())
@@ -152,6 +148,26 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 		hud.on_enemy_defeated(enemy)
 
 func _on_boss_defeated(enemy: Enemy) -> void:
+	if not props_root or _current_level < 1 or _current_level >= MAX_LEVEL:
+		return
+
+	var portal_pos := enemy.global_position
+	if generator:
+		var boss_center := generator.get_boss_room_center_pos()
+		if boss_center != Vector2.ZERO:
+			portal_pos = boss_center
+
+	if not is_instance_valid(_stage_portal):
+		var portal := STAGE_PORTAL_SCENE.instantiate() as Level6Portal
+		if portal:
+			portal.portal_interacted.connect(_on_stage_portal_interacted)
+			props_root.call_deferred("add_child", portal)
+			portal.set_deferred("global_position", portal_pos)
+			portal.call_deferred("activate")
+			_stage_portal = portal
+			if hud:
+				hud.show_banner("PORTAL OPENED IN THE BOSS ROOM!", Color(0.55, 0.88, 1.0))
+
 	var ability_id := ""
 	match _current_level:
 		2:
@@ -162,19 +178,20 @@ func _on_boss_defeated(enemy: Enemy) -> void:
 			ability_id = "earth"
 		_:
 			return
-	if not props_root:
-		return
 	var chest := CHEST_SCENE.instantiate() as DungeonChest
 	chest.boss_reward_ability = ability_id
 	chest.boss_reward_level = _current_level
 	chest.locked = false
 	chest.boss_reward_chest_opened.connect(_on_boss_reward_chest_opened)
 	props_root.call_deferred("add_child", chest)
-	chest.set_deferred("global_position", enemy.global_position)
+	var chest_pos := enemy.global_position
+	if chest_pos.distance_to(portal_pos) < 56.0:
+		chest_pos = portal_pos + Vector2(0.0, 64.0)
+	chest.set_deferred("global_position", chest_pos)
 	_pending_boss_chest_count += 1
 	if hud:
 		hud.set_pending_boss_chest(true)
-		hud.show_banner("REWARD CHEST SPAWNED!", Color(0.95, 0.82, 0.35))
+		hud.show_banner("REWARD CHEST & PORTAL SPAWNED!", Color(0.95, 0.82, 0.35))
 
 func _on_boss_reward_chest_opened(_chest: DungeonChest, ability_id: String, reward_level: int) -> void:
 	if hud:
@@ -186,14 +203,13 @@ func _on_boss_reward_claimed(ability_id: String) -> void:
 		player.unlock_elemental_ability(ability_id)
 	if hud:
 		hud.set_pending_boss_chest(_pending_boss_chest_count > 0)
-		if _current_level == 6:
-			hud.resume_bgm_after_reward()
-			if hud.get_enemies_remaining() <= 0 and _pending_boss_chest_count <= 0:
-				hud.show_banner("ALL ROOMS CLEARED! ENTER THE PORTAL!", Color(0.55, 0.88, 1.0))
-		elif hud.get_enemies_remaining() <= 0 and _pending_boss_chest_count <= 0:
-			hud.complete_level_after_boss_reward()
-		else:
-			hud.resume_bgm_after_reward()
+		hud.resume_bgm_after_reward()
+		if _pending_boss_chest_count <= 0:
+			hud.show_banner("ENTER THE PORTAL TO ADVANCE!", Color(0.55, 0.88, 1.0))
+
+func _on_stage_portal_interacted() -> void:
+	if _current_level >= 1 and _current_level < MAX_LEVEL:
+		_on_next_level_requested()
 
 func _on_level6_portal_ready() -> void:
 	if _current_level == 6 and generator and is_instance_valid(generator.level6_portal):
