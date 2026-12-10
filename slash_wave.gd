@@ -60,7 +60,7 @@ func _on_body_entered(body: Node2D) -> void:
 	_try_hit_body(body)
 
 func _try_hit_body(body: Node2D) -> void:
-	if body == null or not is_instance_valid(body) or body is Player:
+	if body == null or not is_instance_valid(body) or body.is_in_group("player"):
 		return
 	var id := body.get_instance_id()
 	if _hit_ids.has(id):

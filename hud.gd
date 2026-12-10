@@ -316,22 +316,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if _portal_prompt_overlay and _portal_prompt_overlay.visible:
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_on_portal_stay_pressed()
 		return
 
 	if _in_menu or _game_ended or _boss_reward_active or _element_select_active or (_boss_intro_cutscene and _boss_intro_cutscene.visible):
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_ESCAPE:
-			if pause_overlay and pause_overlay.visible and pause_settings_panel and pause_settings_panel.visible:
-				get_viewport().set_input_as_handled()
-				_on_pause_settings_back_pressed()
-			else:
-				_toggle_pause()
-		elif event.physical_keycode == KEY_H and controls_popup:
-			controls_popup.visible = not controls_popup.visible
+	if event.is_action_pressed("pause") or (pause_overlay and pause_overlay.visible and event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		if pause_overlay and pause_overlay.visible and pause_settings_panel and pause_settings_panel.visible:
+			_on_pause_settings_back_pressed()
+		else:
+			_toggle_pause()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H and controls_popup:
+		controls_popup.visible = not controls_popup.visible
 
 func bind_player(player: Player) -> void:
 	if not player:

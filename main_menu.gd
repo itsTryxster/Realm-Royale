@@ -84,9 +84,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if settings_overlay and settings_overlay.visible:
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_on_back_pressed()
+			return
+
+	if InputManager.gamepad_active and get_viewport().gui_get_focus_owner() == null:
+		if settings_overlay and settings_overlay.visible and back_button:
+			back_button.grab_focus()
+		elif start_button:
+			start_button.grab_focus()
 
 
 func _connect_signals() -> void:
