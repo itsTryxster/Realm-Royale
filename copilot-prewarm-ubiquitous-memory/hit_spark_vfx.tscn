@@ -1,0 +1,273 @@
+[gd_scene load_steps=39 format=3]
+
+[ext_resource type="Script" path="res://hit_spark_vfx.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/hit_spark_sheet.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/hit_spark_emission.png" id="3_emit"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_0"]
+atlas = ExtResource("3_emit")
+region = Rect2(0, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(136, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_1"]
+atlas = ExtResource("3_emit")
+region = Rect2(136, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(272, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_2"]
+atlas = ExtResource("3_emit")
+region = Rect2(272, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(408, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_3"]
+atlas = ExtResource("3_emit")
+region = Rect2(408, 0, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_4"]
+atlas = ExtResource("3_emit")
+region = Rect2(0, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(136, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_5"]
+atlas = ExtResource("3_emit")
+region = Rect2(136, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_6"]
+atlas = ExtResource("2_sheet")
+region = Rect2(272, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_6"]
+atlas = ExtResource("3_emit")
+region = Rect2(272, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_7"]
+atlas = ExtResource("2_sheet")
+region = Rect2(408, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_7"]
+atlas = ExtResource("3_emit")
+region = Rect2(408, 80, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_8"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_8"]
+atlas = ExtResource("3_emit")
+region = Rect2(0, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_9"]
+atlas = ExtResource("2_sheet")
+region = Rect2(136, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_9"]
+atlas = ExtResource("3_emit")
+region = Rect2(136, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_10"]
+atlas = ExtResource("2_sheet")
+region = Rect2(272, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_10"]
+atlas = ExtResource("3_emit")
+region = Rect2(272, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_11"]
+atlas = ExtResource("2_sheet")
+region = Rect2(408, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_11"]
+atlas = ExtResource("3_emit")
+region = Rect2(408, 160, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_12"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_12"]
+atlas = ExtResource("3_emit")
+region = Rect2(0, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_13"]
+atlas = ExtResource("2_sheet")
+region = Rect2(136, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_13"]
+atlas = ExtResource("3_emit")
+region = Rect2(136, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_14"]
+atlas = ExtResource("2_sheet")
+region = Rect2(272, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_14"]
+atlas = ExtResource("3_emit")
+region = Rect2(272, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_base_15"]
+atlas = ExtResource("2_sheet")
+region = Rect2(408, 240, 136, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_emit_15"]
+atlas = ExtResource("3_emit")
+region = Rect2(408, 240, 136, 80)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_base"]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_8")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_9")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_10")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_11")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_12")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_13")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_14")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_base_15")
+}
+],
+"loop": false,
+"name": &"spark",
+"speed": 36.0
+}
+]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_emit"]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_8")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_9")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_10")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_11")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_12")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_13")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_14")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emit_15")
+}
+],
+"loop": false,
+"name": &"spark",
+"speed": 36.0
+}
+]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[node name="HitSparkVFX" type="Node2D"]
+z_index = 5
+script = ExtResource("1_script")
+
+[node name="BaseSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(0.85, 0.85)
+sprite_frames = SubResource("SpriteFrames_base")
+animation = &"spark"
+
+[node name="EmissionSprite" type="AnimatedSprite2D" parent="."]
+modulate = Color(1.4, 1.2, 0.9, 1)
+material = SubResource("CanvasItemMaterial_add")
+texture_filter = 1
+scale = Vector2(0.85, 0.85)
+sprite_frames = SubResource("SpriteFrames_emit")
+animation = &"spark"

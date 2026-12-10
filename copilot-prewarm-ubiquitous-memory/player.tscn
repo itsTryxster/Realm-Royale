@@ -1,0 +1,453 @@
+[gd_scene load_steps=65 format=3]
+
+[ext_resource type="Script" path="res://player.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0001.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0002.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0003.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0004.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0005.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0006.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0007.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0008.png" id="9_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0009.png" id="10_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0010.png" id="11_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0011.png" id="12_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0012.png" id="13_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0013.png" id="14_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0014.png" id="15_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0015.png" id="16_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0016.png" id="17_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0017.png" id="18_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0018.png" id="19_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0019.png" id="20_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0020.png" id="21_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0021.png" id="22_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0022.png" id="23_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0023.png" id="24_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0024.png" id="25_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0025.png" id="26_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0026.png" id="27_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0027.png" id="28_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0028.png" id="29_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0029.png" id="30_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0030.png" id="31_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0031.png" id="32_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0032.png" id="33_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0033.png" id="34_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0034.png" id="35_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0035.png" id="36_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0036.png" id="37_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0037.png" id="38_tex"]
+[ext_resource type="Texture2D" path="res://sprites/main_character/RR-main-character_0038.png" id="39_tex"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/full_swords.png" id="40_swords"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/sword_slash_sheet.png" id="41_slash_sheet"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("2_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("3_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("4_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("5_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("6_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("7_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("8_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("9_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("10_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("11_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("12_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("13_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("14_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("15_tex")
+}
+],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("16_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("17_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("18_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("19_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("20_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("21_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("22_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("23_tex")
+}
+],
+"loop": true,
+"name": &"walk_side",
+"speed": 12.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("24_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("25_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("26_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("27_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("28_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("29_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("30_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("31_tex")
+}
+],
+"loop": true,
+"name": &"walk_up",
+"speed": 12.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("32_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("33_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("34_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("35_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("36_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("37_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("38_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("39_tex")
+}
+],
+"loop": true,
+"name": &"walk_down",
+"speed": 12.0
+},
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("16_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("18_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("20_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("22_tex")
+},
+{
+"duration": 1.0,
+"texture": ExtResource("23_tex")
+}
+],
+"loop": false,
+"name": &"attack",
+"speed": 14.0
+}
+]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sword"]
+atlas = ExtResource("40_swords")
+region = Rect2(64, 16, 16, 16)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_0"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_2"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(272, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(408, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_4"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(544, 0, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_5"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_6"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_7"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(272, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_8"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(408, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_9"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(544, 104, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_10"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_11"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_12"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(272, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_13"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(408, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_14"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(544, 208, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_15"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(0, 312, 136, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_16"]
+atlas = ExtResource("41_slash_sheet")
+region = Rect2(136, 312, 136, 104)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_slash"]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_8")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_9")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_10")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_11")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_12")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_13")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_14")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_15")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_16")
+}
+],
+"loop": false,
+"name": &"slash",
+"speed": 40.0
+}
+]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 16.0
+height = 36.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(95, 85)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurtbox"]
+radius = 18.0
+height = 42.0
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -26)
+scale = Vector2(1.8, 1.8)
+sprite_frames = SubResource("SpriteFrames_player")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="WeaponPivot" type="Node2D" parent="."]
+position = Vector2(0, -18)
+
+[node name="WeaponSprite" type="Sprite2D" parent="WeaponPivot"]
+texture_filter = 1
+position = Vector2(22, 0)
+rotation = 0.785398
+scale = Vector2(2.1, 2.1)
+texture = SubResource("AtlasTexture_sword")
+
+[node name="SlashVFX" type="AnimatedSprite2D" parent="WeaponPivot"]
+visible = false
+texture_filter = 1
+position = Vector2(36, 0)
+scale = Vector2(1.05, 1.05)
+sprite_frames = SubResource("SpriteFrames_slash")
+animation = &"slash"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="Hitbox" type="Area2D" parent="."]
+position = Vector2(45, -30)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("RectangleShape2D_hitbox")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -14)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_hurtbox")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -30)
+zoom = Vector2(1.5, 1.5)
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0

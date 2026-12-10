@@ -1,0 +1,285 @@
+[gd_scene load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://enemy.gd" id="1_enemy_script"]
+[ext_resource type="Texture2D" path="res://assets/enemies_clean/enemies_level_3_4/crimson_imp_sprite_sheet_animation_level3_4png.png" id="2_sheet"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_enemy"]
+radius = 16.0
+height = 38.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.07, 0.08, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.32, 0.42, 0.95)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.88, 0.22, 0.22, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(232, 17, 214, 166)
+margin = Rect2(110, 59, 209, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(533, 17, 226, 162)
+margin = Rect2(98, 63, 197, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(827, 17, 222, 162)
+margin = Rect2(98, 63, 201, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1143, 17, 224, 162)
+margin = Rect2(100, 63, 199, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(186, 196, 261, 146)
+margin = Rect2(82, 79, 162, 85)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(502, 203, 255, 139)
+margin = Rect2(70, 86, 168, 92)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(800, 198, 253, 144)
+margin = Rect2(72, 81, 170, 87)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1113, 196, 255, 146)
+margin = Rect2(80, 79, 168, 85)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(209, 357, 237, 117)
+margin = Rect2(90, 108, 186, 114)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(507, 356, 266, 117)
+margin = Rect2(86, 108, 157, 114)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(815, 355, 299, 118)
+margin = Rect2(68, 107, 124, 113)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_1_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1135, 350, 359, 124)
+margin = Rect2(24, 101, 64, 107)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(232, 474, 161, 214)
+margin = Rect2(138, 11, 262, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(543, 476, 158, 214)
+margin = Rect2(140, 11, 265, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(849, 474, 202, 215)
+margin = Rect2(96, 10, 221, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_attack_2_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1154, 476, 246, 214)
+margin = Rect2(82, 11, 177, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(217, 705, 212, 144)
+margin = Rect2(106, 81, 211, 87)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(535, 711, 212, 142)
+margin = Rect2(126, 83, 211, 89)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(829, 706, 219, 149)
+margin = Rect2(110, 76, 204, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1153, 717, 209, 140)
+margin = Rect2(124, 85, 214, 91)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(215, 865, 223, 150)
+margin = Rect2(110, 75, 200, 81)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(504, 890, 255, 125)
+margin = Rect2(80, 100, 168, 106)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(821, 911, 260, 94)
+margin = Rect2(80, 131, 163, 137)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1150, 921, 255, 85)
+margin = Rect2(78, 140, 168, 146)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 11.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_1_3")
+}],
+"loop": false,
+"name": &"attack_1",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_attack_2_3")
+}],
+"loop": false,
+"name": &"attack_2",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_3")
+}],
+"loop": false,
+"name": &"hurt",
+"speed": 14.0}, {"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_3")
+}],
+"loop": false,
+"name": &"death",
+"speed": 10.0}]
+
+[node name="Enemy" type="CharacterBody2D" groups=["enemy"]]
+motion_mode = 1
+script = ExtResource("1_enemy_script")
+enemy_type = 0
+is_boss = false
+use_scene_sprite_frames = true
+custom_display_name = "Crimson Imp"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -38.7)
+scale = Vector2(0.39, 0.39)
+sprite_frames = SubResource("SpriteFrames_enemy")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_enemy")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -80.0
+offset_top = -99.0
+offset_right = 80.0
+offset_bottom = -82.0
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 0.95)
+theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.09, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 11
+text = "Crimson Imp"
+horizontal_alignment = 1
+
+[node name="HPBar" type="ProgressBar" parent="."]
+offset_left = -30.0
+offset_top = -81.0
+offset_right = 30.0
+offset_bottom = -73.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false

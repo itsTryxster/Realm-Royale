@@ -1,0 +1,627 @@
+{
+  "frames": [
+    {
+      "filename": "sword-slash_000",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_001",
+      "frame": {
+        "x": 136,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_002",
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_003",
+      "frame": {
+        "x": 408,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_004",
+      "frame": {
+        "x": 544,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_005",
+      "frame": {
+        "x": 0,
+        "y": 104,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_006",
+      "frame": {
+        "x": 136,
+        "y": 104,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_007",
+      "frame": {
+        "x": 272,
+        "y": 104,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_008",
+      "frame": {
+        "x": 408,
+        "y": 104,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_009",
+      "frame": {
+        "x": 544,
+        "y": 104,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_010",
+      "frame": {
+        "x": 0,
+        "y": 208,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_011",
+      "frame": {
+        "x": 136,
+        "y": 208,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_012",
+      "frame": {
+        "x": 272,
+        "y": 208,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_013",
+      "frame": {
+        "x": 408,
+        "y": 208,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_014",
+      "frame": {
+        "x": 544,
+        "y": 208,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_015",
+      "frame": {
+        "x": 0,
+        "y": 312,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_016",
+      "frame": {
+        "x": 136,
+        "y": 312,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_017",
+      "frame": {
+        "x": 272,
+        "y": 312,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_018",
+      "frame": {
+        "x": 408,
+        "y": 312,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_019",
+      "frame": {
+        "x": 544,
+        "y": 312,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_020",
+      "frame": {
+        "x": 0,
+        "y": 416,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_021",
+      "frame": {
+        "x": 136,
+        "y": 416,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_022",
+      "frame": {
+        "x": 272,
+        "y": 416,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    },
+    {
+      "filename": "sword-slash_023",
+      "frame": {
+        "x": 408,
+        "y": 416,
+        "w": 136,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 104
+      },
+      "duration": 33
+    }
+  ],
+  "meta": {
+    "app": "QFXLAB PixelFX Engine Pipeline (MIT Core)",
+    "version": "1.0.0",
+    "image": "sword-slash_sheet.png",
+    "normalMap": "sword-slash_normal.png",
+    "emissionMask": "sword-slash_emission.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 680,
+      "h": 520
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "default",
+        "from": 0,
+        "to": 23,
+        "direction": "forward"
+      },
+      {
+        "name": "windup",
+        "from": 0,
+        "to": 1,
+        "direction": "forward"
+      },
+      {
+        "name": "impact",
+        "from": 2,
+        "to": 2,
+        "direction": "forward"
+      },
+      {
+        "name": "recovery",
+        "from": 4,
+        "to": 23,
+        "direction": "forward"
+      }
+    ],
+    "qfxlab": {
+      "id": "melee/sword-slash",
+      "slug": "sword-slash",
+      "title": "Sword slash",
+      "category": "04_melee_slashes_and_impacts",
+      "description": "A tilted crescent whips round in two frames, cools from white to deep blue as it trails off, glints at the tip and throws sparks.",
+      "tags": [
+        "melee",
+        "slash",
+        "sword",
+        "combat",
+        "directional",
+        "one-shot"
+      ],
+      "frameWidth": 136,
+      "frameHeight": 104,
+      "columns": 5,
+      "rows": 5,
+      "frameCount": 24,
+      "fps": 30,
+      "durationSec": 0.8,
+      "loop": false,
+      "pivotPx": [
+        44,
+        92
+      ],
+      "pivotNormalized": [
+        0.3235,
+        0.8846
+      ],
+      "timing": {
+        "preCastWindupSec": 0.55,
+        "windupFrames": [
+          0,
+          1
+        ],
+        "impactFrames": [
+          2
+        ],
+        "hits": [
+          {
+            "frame": 2,
+            "timeSec": 0.06,
+            "hitStopSec": 0.14
+          }
+        ],
+        "recoveryStartFrame": 4
+      },
+      "maps": {
+        "diffuse": "sword-slash_sheet.png",
+        "normalGL": "sword-slash_normal.png",
+        "emissionHDR": "sword-slash_emission.png"
+      },
+      "pairedSfxWav": "13_sword_slash_crisp.wav",
+      "includedInFreeSample": true
+    }
+  }
+}

@@ -1,0 +1,129 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://smoke_puff_vfx.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/free_smoke_07.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(256, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(320, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_6"]
+atlas = ExtResource("2_sheet")
+region = Rect2(384, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_7"]
+atlas = ExtResource("2_sheet")
+region = Rect2(448, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_8"]
+atlas = ExtResource("2_sheet")
+region = Rect2(512, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_9"]
+atlas = ExtResource("2_sheet")
+region = Rect2(576, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_10"]
+atlas = ExtResource("2_sheet")
+region = Rect2(640, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_11"]
+atlas = ExtResource("2_sheet")
+region = Rect2(704, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_12"]
+atlas = ExtResource("2_sheet")
+region = Rect2(768, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_13"]
+atlas = ExtResource("2_sheet")
+region = Rect2(832, 640, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_puff_14"]
+atlas = ExtResource("2_sheet")
+region = Rect2(896, 640, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_puff"]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_8")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_9")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_10")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_11")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_12")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_13")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_puff_14")
+}
+],
+"loop": false,
+"name": &"puff",
+"speed": 32.0
+}
+]
+
+[node name="SmokePuffVFX" type="AnimatedSprite2D"]
+z_index = 4
+texture_filter = 1
+scale = Vector2(1.4, 1.4)
+sprite_frames = SubResource("SpriteFrames_puff")
+animation = &"puff"
+script = ExtResource("1_script")

@@ -1,0 +1,451 @@
+{
+  "frames": [
+    {
+      "filename": "hit-spark_000",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_001",
+      "frame": {
+        "x": 136,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_002",
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_003",
+      "frame": {
+        "x": 408,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_004",
+      "frame": {
+        "x": 0,
+        "y": 80,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_005",
+      "frame": {
+        "x": 136,
+        "y": 80,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_006",
+      "frame": {
+        "x": 272,
+        "y": 80,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_007",
+      "frame": {
+        "x": 408,
+        "y": 80,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_008",
+      "frame": {
+        "x": 0,
+        "y": 160,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_009",
+      "frame": {
+        "x": 136,
+        "y": 160,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_010",
+      "frame": {
+        "x": 272,
+        "y": 160,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_011",
+      "frame": {
+        "x": 408,
+        "y": 160,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_012",
+      "frame": {
+        "x": 0,
+        "y": 240,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_013",
+      "frame": {
+        "x": 136,
+        "y": 240,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_014",
+      "frame": {
+        "x": 272,
+        "y": 240,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    },
+    {
+      "filename": "hit-spark_015",
+      "frame": {
+        "x": 408,
+        "y": 240,
+        "w": 136,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 80
+      },
+      "duration": 33
+    }
+  ],
+  "meta": {
+    "app": "QFXLAB PixelFX Engine Pipeline (MIT Core)",
+    "version": "1.0.0",
+    "image": "hit-spark_sheet.png",
+    "normalMap": "hit-spark_normal.png",
+    "emissionMask": "hit-spark_emission.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 544,
+      "h": 320
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "default",
+        "from": 0,
+        "to": 15,
+        "direction": "forward"
+      },
+      {
+        "name": "windup",
+        "from": 0,
+        "to": 0,
+        "direction": "forward"
+      },
+      {
+        "name": "impact",
+        "from": 0,
+        "to": 0,
+        "direction": "forward"
+      },
+      {
+        "name": "recovery",
+        "from": 2,
+        "to": 15,
+        "direction": "forward"
+      }
+    ],
+    "qfxlab": {
+      "id": "impacts/hit-spark",
+      "slug": "hit-spark",
+      "title": "Hit spark",
+      "category": "04_melee_slashes_and_impacts",
+      "description": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce.",
+      "tags": [
+        "impact",
+        "hit",
+        "spark",
+        "combat",
+        "directional",
+        "one-shot"
+      ],
+      "frameWidth": 136,
+      "frameHeight": 80,
+      "columns": 4,
+      "rows": 4,
+      "frameCount": 16,
+      "fps": 30,
+      "durationSec": 0.533,
+      "loop": false,
+      "pivotPx": [
+        44,
+        64
+      ],
+      "pivotNormalized": [
+        0.3235,
+        0.8
+      ],
+      "timing": {
+        "preCastWindupSec": 0,
+        "windupFrames": [
+          0,
+          0
+        ],
+        "impactFrames": [
+          0
+        ],
+        "hits": [
+          {
+            "frame": 0,
+            "timeSec": 0,
+            "hitStopSec": 0.045
+          }
+        ],
+        "recoveryStartFrame": 2
+      },
+      "maps": {
+        "diffuse": "hit-spark_sheet.png",
+        "normalGL": "hit-spark_normal.png",
+        "emissionHDR": "hit-spark_emission.png"
+      },
+      "pairedSfxWav": "15_critical_hit_burst.wav",
+      "includedInFreeSample": false
+    }
+  }
+}
