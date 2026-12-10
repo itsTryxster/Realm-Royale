@@ -10,9 +10,9 @@ signal room_cleared(room_data: Dictionary)
 signal room_enemies_spawned(enemies: Array[Enemy])
 signal princess_rescued
 
-const TILE_SIZE := 64       # World tile size (16px native * 4x TileMapLayer scale)
+const TILE_SIZE := 64 # World tile size (16px native * 4x TileMapLayer scale)
 const ATLAS_TILE_SIZE := 16 # Native pixel size in PNG/walls_floor.png
-const CELL_STRIDE := Vector2i(24, 15)  # Macro-grid spacing in tiles (1536 x 960 px)
+const CELL_STRIDE := Vector2i(24, 15) # Macro-grid spacing in tiles (1536 x 960 px)
 
 # Source 0: PNG/walls_floor.png (13 x 23 grid of 16x16 tiles)
 const FLOOR_MAIN := Vector2i(1, 10)
@@ -87,6 +87,7 @@ const PRINCESS_SCRIPT := preload("res://princess.gd")
 const BOSS_KEY_SCRIPT := preload("res://boss_key.gd")
 const PROP_SCENE := preload("res://dungeon_prop.tscn")
 const CHEST_SCENE := preload("res://chest.tscn")
+const LEVEL6_PORTAL_SCENE := preload("res://level6_portal.tscn")
 const BARRIER_SCRIPT := preload("res://room_barrier.gd")
 const ROOM_CTRL_SCRIPT := preload("res://room_controller.gd")
 const DUNGEON_FX_SCRIPT := preload("res://dungeon_fx.gd")
@@ -282,10 +283,10 @@ const LEVEL_LAYER_TINTS := {
 @export var lights_root_path: NodePath
 
 var rng := RandomNumberGenerator.new()
-var rooms: Dictionary = {}  # Vector2i -> Dictionary
-var corridors: Array[Dictionary] = []  # {a: Vector2i, b: Vector2i}
-var _walkable: Dictionary = {}  # Vector2i -> true
-var _torch_tiles: Dictionary = {}  # Vector2i -> true
+var rooms: Dictionary = {} # Vector2i -> Dictionary
+var corridors: Array[Dictionary] = [] # {a: Vector2i, b: Vector2i}
+var _walkable: Dictionary = {} # Vector2i -> true
+var _torch_tiles: Dictionary = {} # Vector2i -> true
 
 var _ground_layer: TileMapLayer
 var _decor_layer: TileMapLayer
@@ -303,6 +304,8 @@ var _crypt_source_id: int = 3
 var _water_source_id: int = 4
 var _wall_cracks_source_id: int = 5
 var _current_level: int = 1
+var level6_portal: Level6Portal = null
+var level7_portal: Level6Portal = null
 
 func _is_fire_zone_level() -> bool:
 	return _current_level == 3 or _current_level == 4 or _current_level == 7
@@ -495,6 +498,8 @@ func clear_dungeon() -> void:
 	corridors.clear()
 	_walkable.clear()
 	_torch_tiles.clear()
+	level6_portal = null
+	level7_portal = null
 
 func generate_dungeon(room_count: int = 7, level: int = 1) -> Dictionary:
 	_current_level = clampi(level, 1, MAX_LEVEL)
@@ -850,27 +855,27 @@ func _paint_room_dais(r: Dictionary) -> void:
 	if _is_creepy_crypt_level():
 		if kind != RoomKind.BOSS and kind != RoomKind.PILLAR_HALL:
 			return
-		var c: Vector2i = r["center_tile"]
-		for y in range(c.y - 1, c.y + 2):
-			for x in range(c.x - 1, c.x + 2):
-				var lx := x - (c.x - 1)
-				var ly := y - (c.y - 1)
+		var tile_c: Vector2i = r["center_tile"]
+		for y in range(tile_c.y - 1, tile_c.y + 2):
+			for x in range(tile_c.x - 1, tile_c.x + 2):
+				var lx := x - (tile_c.x - 1)
+				var ly := y - (tile_c.y - 1)
 				_decor_layer.set_cell(Vector2i(x, y), _atlas_source_id, Vector2i(lx, ly))
 		return
 
 	if _is_fire_zone_level():
 		if kind != RoomKind.BOSS and kind != RoomKind.PILLAR_HALL:
 			return
-		var c: Vector2i = r["center_tile"]
-		for y in range(c.y - 1, c.y + 2):
-			for x in range(c.x - 1, c.x + 2):
+		var tile_c: Vector2i = r["center_tile"]
+		for y in range(tile_c.y - 1, tile_c.y + 2):
+			for x in range(tile_c.x - 1, tile_c.x + 2):
 				var tile := FZ_DAIS_C
-				if y == c.y - 1:
-					tile = FZ_DAIS_TL if x == c.x - 1 else (FZ_DAIS_TR if x == c.x + 1 else FZ_DAIS_T)
-				elif y == c.y + 1:
-					tile = FZ_DAIS_BL if x == c.x - 1 else (FZ_DAIS_BR if x == c.x + 1 else FZ_DAIS_B)
+				if y == tile_c.y - 1:
+					tile = FZ_DAIS_TL if x == tile_c.x - 1 else (FZ_DAIS_TR if x == tile_c.x + 1 else FZ_DAIS_T)
+				elif y == tile_c.y + 1:
+					tile = FZ_DAIS_BL if x == tile_c.x - 1 else (FZ_DAIS_BR if x == tile_c.x + 1 else FZ_DAIS_B)
 				else:
-					tile = FZ_DAIS_L if x == c.x - 1 else (FZ_DAIS_R if x == c.x + 1 else FZ_GRATE)
+					tile = FZ_DAIS_L if x == tile_c.x - 1 else (FZ_DAIS_R if x == tile_c.x + 1 else FZ_GRATE)
 				_decor_layer.set_cell(Vector2i(x, y), _atlas_source_id, tile)
 		return
 
@@ -959,11 +964,11 @@ func _paint_room_walls(r: Dictionary) -> void:
 		var near_north_door: bool = r["doors"]["N"] and offset <= 2
 		var inner_x: bool = (x >= ix0 + 1 and x <= ix1 - 1)
 		var is_torch: bool = (offset == 3 or offset == 6) and inner_x and not near_north_door
-		var has_feature := false
+		var _has_feature := false
 
 		if inner_x and not near_north_door and not is_torch:
 			if not r["doors"]["N"] and (kind == RoomKind.BOSS or kind == RoomKind.VAULT or kind == RoomKind.BARRACKS) and (x == cx or x == cx + 1):
-				has_feature = true
+				_has_feature = true
 				if kind == RoomKind.BARRACKS:
 					upper = WF_GATE_DOOR_TL if x == cx else WF_GATE_DOOR_TR
 					lower = WF_GATE_DOOR_BL if x == cx else WF_GATE_DOOR_BR
@@ -971,7 +976,7 @@ func _paint_room_walls(r: Dictionary) -> void:
 					upper = WF_WOOD_DOOR_TL if x == cx else WF_WOOD_DOOR_TR
 					lower = WF_WOOD_DOOR_BL if x == cx else WF_WOOD_DOOR_BR
 			elif offset == 4 and (kind == RoomKind.BARRACKS or kind == RoomKind.PILLAR_HALL or kind == RoomKind.VAULT or kind == RoomKind.BOSS):
-				has_feature = true
+				_has_feature = true
 				upper = WF_ALCOVE_TOP
 				lower = WF_ALCOVE_BOT
 
@@ -1226,14 +1231,14 @@ func _populate_all_rooms() -> void:
 					var y_start: int = top_r["iy1"] + 1
 					var y_end: int = bot_r["iy0"] - 1
 					if y_end - y_start >= 3:
-						_spawn_trap(Vector2i(ca.x, (y_start + y_end) / 2), corr_idx % 3)
+						_spawn_trap(Vector2i(ca.x, int(float(y_start + y_end) / 2.0)), corr_idx % 3)
 				else:
 					var left_r := ra if ca.x < cb.x else rb
 					var right_r := rb if ca.x < cb.x else ra
 					var x_start: int = left_r["ix1"] + 1
 					var x_end: int = right_r["ix0"] - 1
 					if x_end - x_start >= 3:
-						_spawn_trap(Vector2i((x_start + x_end) / 2, ca.y), corr_idx % 3)
+						_spawn_trap(Vector2i(int(float(x_start + x_end) / 2.0), ca.y), corr_idx % 3)
 			corr_idx += 1
 
 func _tile_to_world(tile: Vector2i) -> Vector2:
@@ -1418,6 +1423,12 @@ func _spawn_room_props(r: Dictionary) -> void:
 			_spawn_trap(Vector2i(ix1 - 2, cy + 2), 1)
 			_spawn_trap(Vector2i(ix1 - 2, cy - 2), 2)
 			_spawn_trap(Vector2i(ix0 + 2, cy + 2), 1)
+			if _current_level == 6 and _props_root:
+				var portal := LEVEL6_PORTAL_SCENE.instantiate() as Level6Portal
+				if portal:
+					portal.position = _tile_to_world(Vector2i(cx, cy - 1))
+					_props_root.add_child(portal)
+					level6_portal = portal
 
 func _spawn_room_enemies(r: Dictionary, group_name: StringName) -> void:
 	if not _enemies_root:
@@ -1545,7 +1556,7 @@ func spawn_enemies_for_room(r: Dictionary) -> Array[Enemy]:
 		enemy.position = _tile_to_world(s["tile"])
 		if group_name != &"":
 			enemy.add_to_group(group_name)
-		_enemies_root.add_child(enemy)
+			_enemies_root.add_child(enemy)
 		spawned.append(enemy)
 	if not spawned.is_empty():
 		room_enemies_spawned.emit(spawned)
@@ -1570,6 +1581,8 @@ func _spawn_level7_room_entities(r: Dictionary, group_name: StringName) -> void:
 			warlock.room_bounds = bounds
 		warlock.add_to_group(group_name)
 		_enemies_root.add_child(warlock)
+		if warlock.sprite:
+			warlock.sprite.flip_h = true
 	elif kind == RoomKind.BOSS:
 		var slime_boss := BOSS_DEMON_SLIME_SCENE.instantiate() as Enemy
 		slime_boss.position = _tile_to_world(Vector2i(cx - 1, cy))
@@ -1586,6 +1599,16 @@ func _spawn_level7_room_entities(r: Dictionary, group_name: StringName) -> void:
 			_props_root.add_child(princess)
 		else:
 			add_child(princess)
+
+		var l7_portal := LEVEL6_PORTAL_SCENE.instantiate() as Level6Portal
+		if l7_portal:
+			l7_portal.auto_enter_on_touch = true
+			l7_portal.position = _tile_to_world(Vector2i(r["ix0"] + 3, cy))
+			if _props_root:
+				_props_root.add_child(l7_portal)
+			else:
+				add_child(l7_portal)
+			level7_portal = l7_portal
 
 		slime_boss.defeated.connect(func(e: Enemy):
 			if is_instance_valid(princess) and princess.has_method("on_boss_defeated"):
@@ -1731,3 +1754,42 @@ func _count_combat_rooms() -> int:
 		if rooms[g]["kind"] != RoomKind.ENTRANCE:
 			cnt += 1
 	return cnt
+
+func are_all_combat_rooms_cleared() -> bool:
+	for g in rooms.keys():
+		var r: Dictionary = rooms[g]
+		if r.get("kind", 0) != RoomKind.ENTRANCE and not r.get("cleared", false):
+			return false
+	return true
+
+func get_cleared_combat_room_counts() -> Vector2i:
+	var cleared := 0
+	var total := 0
+	for g in rooms.keys():
+		var r: Dictionary = rooms[g]
+		if r.get("kind", 0) != RoomKind.ENTRANCE:
+			total += 1
+			if r.get("cleared", false):
+				cleared += 1
+	return Vector2i(cleared, total)
+
+func get_boss_entrance_outside_pos() -> Vector2:
+	if _current_level == 7 and rooms.has(Vector2i.ZERO):
+		var start_r: Dictionary = rooms[Vector2i.ZERO]
+		return _tile_to_world(Vector2i(int(start_r["ix0"]) + 2, int(start_r["center_tile"].y)))
+	for g in rooms.keys():
+		var r: Dictionary = rooms[g]
+		if r.get("kind", -1) != RoomKind.BOSS:
+			continue
+		var doors: Dictionary = r.get("doors", {})
+		var cw: Vector2 = r.get("center_world", Vector2.ZERO)
+		if doors.get("N", false):
+			return Vector2(cw.x, (int(r["iy0"]) - 3) * TILE_SIZE + 32.0)
+		if doors.get("S", false):
+			return Vector2(cw.x, (int(r["iy1"]) + 3) * TILE_SIZE + 32.0)
+		if doors.get("W", false):
+			return Vector2((int(r["ix0"]) - 3) * TILE_SIZE + 32.0, cw.y)
+		if doors.get("E", false):
+			return Vector2((int(r["ix1"]) + 3) * TILE_SIZE + 32.0, cw.y)
+		return cw
+	return Vector2.ZERO

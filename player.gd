@@ -22,6 +22,7 @@ const BASE_HITBOX_SIZE := Vector2(114.0, 102.0)
 
 const BASE_HITBOX_DIST := 58.0
 const BASE_ATTACK_DAMAGE := 25
+const GOD_MODE_DAMAGE := 9999
 const BASE_MAX_HEARTS := 5
 const EARTH_BONUS_HEARTS := 2
 const BIG_SWORD_SCALE_MULT := 1.4
@@ -65,6 +66,7 @@ var shield: int = 0
 var unlocked_elements: Array[String] = ["normal"]
 var active_element: String = "normal"
 var invuln_timer: float = 0.0
+var god_mode: bool = false
 var is_dead: bool = false
 var attack_timer: float = 0.0
 var dash_timer: float = 0.0
@@ -82,6 +84,7 @@ var _shake_strength: float = 0.0
 var _sword_reach_scale: float = 1.0
 var _element_fx_color: Color = Color.WHITE
 var _combo_step: int = 0
+var _saved_attack_damage: int = BASE_ATTACK_DAMAGE
 
 func _ready() -> void:
 	add_to_group("player")
@@ -361,8 +364,24 @@ func heal(amount: int = 1) -> void:
 		sprite.modulate = Color(0.5, 1.5, 0.7, 1.0)
 		tween.tween_property(sprite, "modulate", Color.WHITE, 0.28)
 
+func toggle_god_mode() -> bool:
+	god_mode = not god_mode
+	if god_mode:
+		_saved_attack_damage = attack_damage
+		attack_damage = GOD_MODE_DAMAGE
+		if not is_dead:
+			hearts = max_hearts
+			health_changed.emit(hearts, max_hearts)
+			if sprite:
+				sprite.modulate = Color(1.25, 1.15, 0.7, 1.0)
+	else:
+		attack_damage = _saved_attack_damage
+		if sprite and not is_dead:
+			sprite.modulate = Color.WHITE
+	return god_mode
+
 func take_player_damage(amount: int = 1, knock_dir: Vector2 = Vector2.ZERO) -> void:
-	if is_dead or invuln_timer > 0.0 or dash_timer > 0.0:
+	if god_mode or is_dead or invuln_timer > 0.0 or dash_timer > 0.0:
 		return
 
 	SFX.play("hurt")

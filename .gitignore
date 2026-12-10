@@ -13,3 +13,13 @@ export_presets.cfg
 /03.gif.import
 /frozen-crypt-free/
 /__MACOSX/
+
+# Editor / OS / build artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.mp4
+*.zip
+*.pck
+*.exe

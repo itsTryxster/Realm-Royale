@@ -31,6 +31,12 @@ func _on_body_entered(body: Node2D) -> void:
 	if is_active or is_cleared:
 		return
 
+	call_deferred("_activate_room", body)
+
+func _activate_room(body: Node2D) -> void:
+	if is_active or is_cleared or not is_instance_valid(body):
+		return
+
 	if generator and generator.has_method("spawn_enemies_for_room") and not room_data.get("enemies_spawned", false):
 		generator.spawn_enemies_for_room(room_data)
 

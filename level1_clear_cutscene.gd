@@ -11,6 +11,18 @@ const MUSIC_BUS_NAME := &"Music"
 
 const TEX_DEFEATED := preload("res://assets/cutscene/scene_4_archdemon_defeated.jpeg")
 const TEX_RIBBON := preload("res://assets/cutscene/scene_5_kael_ribbon.jpeg")
+const TEX_L3_REAPER_DEFEATED := preload("res://assets/cutscene/scene_boss3_clear_reaper_defeated.jpeg")
+const TEX_L3_LOCKET_FLOOR := preload("res://assets/cutscene/scene_boss3_clear_locket_floor.jpeg")
+const TEX_L3_LOCKET_PORTRAIT := preload("res://assets/cutscene/scene_boss3_clear_locket_portrait.jpeg")
+const TEX_L6_BOSS_SPEAKS := preload("res://assets/cutscene/scene_boss6_clear_boss_speaks.jpeg")
+const TEX_L6_KAEL_SPEAKS := preload("res://assets/cutscene/scene_boss6_clear_kael_speaks.jpeg")
+const TEX_L6_PORTAL_SPOTTED := preload("res://assets/cutscene/scene_boss6_clear_portal_spotted.jpeg")
+const TEX_L6_PORTAL_APPROACH := preload("res://assets/cutscene/scene_boss6_clear_portal_approach.jpeg")
+const TEX_L7_WARLOCK_KNEELING := preload("res://assets/cutscene/scene_boss_warlock_defeat_kneeling.jpeg")
+const TEX_L7_KAEL_POINTING := preload("res://assets/cutscene/scene_boss_warlock_defeat_kael_pointing.jpeg")
+const TEX_L7_NEXT_CHAMBER := preload("res://assets/cutscene/scene_boss_warlock_defeat_next_chamber.jpeg")
+const TEX_L7_RESCUE_KAEL := preload("res://assets/cutscene/scene_boss_demonslime_rescue_kael.jpeg")
+const TEX_L7_RESCUE_PORTAL := preload("res://assets/cutscene/scene_boss_demonslime_rescue_portal.jpeg")
 
 const SCRIPT_LINES := [
 	{
@@ -45,6 +57,108 @@ const SCRIPT_LINES := [
 	},
 ]
 
+const LEVEL3_CLEAR_SCRIPT_LINES := [
+	{
+		"image": TEX_L3_REAPER_DEFEATED,
+		"speaker": "Demonic Reaper",
+		"text": "Ghh... impossible... Even in shadow, you cut down my scythe... Yet the deeper depths still hunger for her royal blood...",
+	},
+	{
+		"image": TEX_L3_LOCKET_FLOOR,
+		"speaker": "Kael",
+		"text": "Wait—what's that shining on the stones as your dark smoke fades? A gold locket...?",
+	},
+	{
+		"image": TEX_L3_LOCKET_PORTRAIT,
+		"speaker": "Kael",
+		"text": "Princess Lyra's locket with her portrait inside...! She was dragged through here—I'm right behind you, Lyra!",
+	},
+	{
+		"image": TEX_L3_LOCKET_PORTRAIT,
+		"speaker": "Narrator",
+		"text": "With the Demonic Reaper vanquished and the locket in hand, Kael steels his resolve and presses onward deeper into the fortress.",
+	},
+]
+
+const LEVEL6_CLEAR_SCRIPT_LINES := [
+	{
+		"image": TEX_L6_BOSS_SPEAKS,
+		"speaker": "Demonic Knight",
+		"text": "Argh... Even fallen, my blade held the line... Yet this rift still tears open before you...",
+	},
+	{
+		"image": TEX_L6_KAEL_SPEAKS,
+		"speaker": "Kael",
+		"text": "The dark knight is down—and a swirling rift is opening right here in the hall!",
+	},
+	{
+		"image": TEX_L6_PORTAL_SPOTTED,
+		"speaker": "Kael",
+		"text": "Hold on... that portal wasn't there a moment ago. Could it lead straight to where they took Lyra?",
+	},
+	{
+		"image": TEX_L6_PORTAL_APPROACH,
+		"speaker": "Narrator",
+		"text": "As the defeated boss fades into smoke, Kael steps closer to the swirling portal, ready to cross into what lies beyond.",
+	},
+]
+
+const LEVEL7_WARLOCK_DEFEAT_SCRIPT_LINES := [
+	{
+		"image": TEX_L7_WARLOCK_KNEELING,
+		"speaker": "Crimson Warlock",
+		"text": "Ghh... impossible... How could a mere scout shatter my crimson magic...?! You think this is the end, boy...?",
+	},
+	{
+		"image": TEX_L7_WARLOCK_KNEELING,
+		"speaker": "Crimson Warlock",
+		"text": "Ahaha... the true master of the Abyssal Rift still awaits beyond the inner seal... Your nightmare has only just begun...",
+	},
+	{
+		"image": TEX_L7_KAEL_POINTING,
+		"speaker": "Kael",
+		"text": "Wait—he vanished into ashes, yet the room barriers are unsealing toward another chamber?! Why is there still another room past the Warlock's sanctum...?",
+	},
+	{
+		"image": TEX_L7_KAEL_POINTING,
+		"speaker": "Kael",
+		"text": "Of course—that inner chamber must be where they're holding Princess Lyra! Hold on, Lyra, I'm coming!",
+	},
+	{
+		"image": TEX_L7_NEXT_CHAMBER,
+		"speaker": "Narrator",
+		"text": "Believing the mastermind has fallen and Princess Lyra lies just beyond the inner gate, Kael tightens his grip on his blade and steps toward the final chamber.",
+	},
+]
+
+const LEVEL7_DEMONSLIME_CLEAR_SCRIPT_LINES := [
+	{
+		"image": TEX_L7_RESCUE_KAEL,
+		"speaker": "Kael",
+		"text": "It's over... the beast is dissolving! Princess Lyra, are you alright?! Step out, you're safe now!",
+	},
+	{
+		"image": TEX_L7_RESCUE_PORTAL,
+		"speaker": "Princess Lyra",
+		"text": "Kael... you actually came for me! I knew you wouldn't give up... Thank you, my brave scout!",
+	},
+	{
+		"image": TEX_L7_RESCUE_PORTAL,
+		"speaker": "Kael",
+		"text": "Look—the monster's vanishing core opened a mystical portal! It leads directly back home to Aethelgard!",
+	},
+	{
+		"image": TEX_L7_RESCUE_PORTAL,
+		"speaker": "Princess Lyra",
+		"text": "Let's go, Kael. It's time to bring peace back to the kingdom!",
+	},
+	{
+		"image": TEX_L7_RESCUE_PORTAL,
+		"speaker": "Narrator",
+		"text": "With Princess Lyra rescued and the dark curse broken, the journey to the abyss concludes. The portal to Aethelgard awaits!",
+	},
+]
+
 @onready var background_art: TextureRect = $BackgroundArt
 @onready var background_crossfade: TextureRect = $BackgroundCrossfade
 @onready var name_label: Label = $DialogueAnchor/NameBadge/NameLabel
@@ -55,6 +169,7 @@ const SCRIPT_LINES := [
 @onready var fade_overlay: ColorRect = $FadeOverlay
 @onready var cutscene_bgm_player: AudioStreamPlayer = $CutsceneBGMPlayer
 
+var _active_lines: Array = SCRIPT_LINES
 var _current_line_idx: int = 0
 var _current_texture: Texture2D = null
 var _last_speaker: String = ""
@@ -89,7 +204,18 @@ func _ready() -> void:
 		start_cutscene()
 
 
-func start_cutscene() -> void:
+func start_cutscene(level: int = 1) -> void:
+	match level:
+		3:
+			_active_lines = LEVEL3_CLEAR_SCRIPT_LINES
+		6:
+			_active_lines = LEVEL6_CLEAR_SCRIPT_LINES
+		7:
+			_active_lines = LEVEL7_WARLOCK_DEFEAT_SCRIPT_LINES
+		8:
+			_active_lines = LEVEL7_DEMONSLIME_CLEAR_SCRIPT_LINES
+		_:
+			_active_lines = SCRIPT_LINES
 	_is_transitioning = false
 	_current_texture = null
 	_last_speaker = ""
@@ -167,7 +293,7 @@ func _handle_advance() -> void:
 
 	_play_ui_sfx("ui_popup_in", -6.0)
 	var next_idx := _current_line_idx + 1
-	if next_idx < SCRIPT_LINES.size():
+	if next_idx < _active_lines.size():
 		_show_line(next_idx)
 	else:
 		_finish_cutscene()
@@ -175,7 +301,7 @@ func _handle_advance() -> void:
 
 func _show_line(index: int) -> void:
 	_current_line_idx = index
-	var entry: Dictionary = SCRIPT_LINES[index]
+	var entry: Dictionary = _active_lines[index]
 	var tex: Texture2D = entry["image"]
 	var speaker: String = entry["speaker"]
 	var line_text: String = entry["text"]
@@ -226,6 +352,12 @@ func _update_background(new_tex: Texture2D) -> void:
 
 	if _crossfade_tween and _crossfade_tween.is_valid():
 		_crossfade_tween.kill()
+
+	var is_speaker_swap := (prev_tex == TEX_L6_BOSS_SPEAKS and new_tex == TEX_L6_KAEL_SPEAKS) or (prev_tex == TEX_L6_KAEL_SPEAKS and new_tex == TEX_L6_BOSS_SPEAKS)
+	if is_speaker_swap:
+		background_crossfade.visible = false
+		background_art.texture = new_tex
+		return
 
 	background_crossfade.texture = prev_tex
 	background_crossfade.modulate = Color(1.0, 1.0, 1.0, 1.0)

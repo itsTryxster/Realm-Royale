@@ -10,6 +10,18 @@ const MUSIC_BUS_NAME := &"Music"
 
 const TEX_ARCHDEMON := preload("res://assets/cutscene/scene_boss_archdemon_speaking.jpeg")
 const TEX_KAEL := preload("res://assets/cutscene/scene_boss_kael_speaking.jpeg")
+const TEX_REAPER := preload("res://assets/cutscene/scene_boss_demonic_reaper_speaking.jpeg")
+const TEX_REAPER_KAEL := preload("res://assets/cutscene/scene_boss_demonic_reaper_kael_speaking.jpeg")
+const TEX_DEMONESS := preload("res://assets/cutscene/scene_boss_abyssal_demoness_speaking.jpeg")
+const TEX_DEMONESS_KAEL := preload("res://assets/cutscene/scene_boss_abyssal_demoness_kael_speaking.jpeg")
+const TEX_MAGMA_GOLEM := preload("res://assets/cutscene/scene_boss_magma_golem_speaking.jpeg")
+const TEX_MAGMA_GOLEM_KAEL := preload("res://assets/cutscene/scene_boss_magma_golem_kael_speaking.jpeg")
+const TEX_DEMONIC_KNIGHT := preload("res://assets/cutscene/scene_boss_demonic_knight_speaking.jpeg")
+const TEX_DEMONIC_KNIGHT_KAEL := preload("res://assets/cutscene/scene_boss_demonic_knight_kael_speaking.jpeg")
+const TEX_WARLOCK := preload("res://assets/cutscene/scene_boss_crimson_warlock_speaking.jpeg")
+const TEX_WARLOCK_KAEL := preload("res://assets/cutscene/scene_boss_crimson_warlock_kael_speaking.jpeg")
+const TEX_DEMONSLIME := preload("res://assets/cutscene/scene_boss_demonslime_speaking.jpeg")
+const TEX_DEMONSLIME_KAEL := preload("res://assets/cutscene/scene_boss_demonslime_kael_speaking.jpeg")
 
 const SCRIPT_LINES := [
 	{
@@ -44,6 +56,154 @@ const SCRIPT_LINES := [
 	},
 ]
 
+const LEVEL3_SCRIPT_LINES := [
+	{
+		"image": TEX_REAPER,
+		"speaker": "Demonic Reaper",
+		"text": "Hmph... So the little Royal Scout survived the upper halls. You reek of mortal desperation, boy.",
+	},
+	{
+		"image": TEX_REAPER_KAEL,
+		"speaker": "Kael",
+		"text": "Step aside, demon! I know the Warlock took Princess Lyra deeper into this fortress and I won't let anyone stand in my way!",
+	},
+	{
+		"image": TEX_REAPER,
+		"speaker": "Demonic Reaper",
+		"text": "Brave words for a dead man. My scythe will harvest your soul right here before you ever reach the lower sanctum!",
+	},
+	{
+		"image": TEX_REAPER_KAEL,
+		"speaker": "Kael",
+		"text": "We'll see about that. Draw your scytheI'm breaking through!",
+	},
+]
+
+const LEVEL4_SCRIPT_LINES := [
+	{
+		"image": TEX_DEMONESS,
+		"speaker": "Abyssal Demoness",
+		"text": "Ahaha! Another little rat dares to crawl into the Warlock's sanctum? You're far too late, boy—the Princess's blood already feeds the abyss!",
+	},
+	{
+		"image": TEX_DEMONESS_KAEL,
+		"speaker": "Kael",
+		"text": "I don't care how deep this fortress goes, demon! Tell me where the Warlock is holding Lyra, or I'll tear this sanctum apart!",
+	},
+	{
+		"image": TEX_DEMONESS,
+		"speaker": "Abyssal Demoness",
+		"text": "Bold words for someone whose soul is about to be whipped into shreds. Let's see if your sword can match your foolish tongue!",
+	},
+	{
+		"image": TEX_DEMONESS_KAEL,
+		"speaker": "Kael",
+		"text": "Enough talk. Lyra is coming home—and you're going back to the dark!",
+	},
+]
+
+const LEVEL5_SCRIPT_LINES := [
+	{
+		"image": TEX_MAGMA_GOLEM,
+		"speaker": "Magma Golem",
+		"text": "GRRROOOH...! FLESH AND BONE DARE ENTER THE BONE THRONE? NONE SHALL PASS THE MOLTEN CORE!",
+	},
+	{
+		"image": TEX_MAGMA_GOLEM_KAEL,
+		"speaker": "Kael",
+		"text": "Out of my way, stone giant! Princess Lyra is deeper below—and not even molten rock will stop me from reaching her!",
+	},
+	{
+		"image": TEX_MAGMA_GOLEM,
+		"speaker": "Magma Golem",
+		"text": "THEN BURN TO ASHES, LITTLE KNIGHT! MY FISTS WILL CRUSH YOU INTO THE CATACOMB FLOOR!",
+	},
+	{
+		"image": TEX_MAGMA_GOLEM_KAEL,
+		"speaker": "Kael",
+		"text": "Come on then! Let's see how your magma holds up against my blade!",
+	},
+]
+
+const LEVEL6_SCRIPT_LINES := [
+	{
+		"image": TEX_DEMONIC_KNIGHT,
+		"speaker": "Demonic Knight",
+		"text": "Halt, little Royal Scout! You dare ride into the Warlock's Ossuary alone? My legion and I will trample your bones into dust!",
+	},
+	{
+		"image": TEX_DEMONIC_KNIGHT_KAEL,
+		"speaker": "Kael",
+		"text": "You betrayed Aethelgard and sold your honor to the Warlock! Stand down, traitor—I'm rescuing Princess Lyra!",
+	},
+	{
+		"image": TEX_DEMONIC_KNIGHT,
+		"speaker": "Demonic Knight",
+		"text": "Honor is for the dead! Feel the wrath of my molten blade and my dark cavalry!",
+	},
+	{
+		"image": TEX_DEMONIC_KNIGHT_KAEL,
+		"speaker": "Kael",
+		"text": "Bring everything you've got! Nothing stops me from saving her!",
+	},
+]
+
+const LEVEL7_WARLOCK_SCRIPT_LINES := [
+	{
+		"image": TEX_WARLOCK,
+		"speaker": "Crimson Warlock",
+		"text": "So, the little Royal Scout finally crawls into my inner sanctum. You fought through my demons, my beasts, and my traitors—only to deliver yourself to the end of your pitiful journey.",
+	},
+	{
+		"image": TEX_WARLOCK_KAEL,
+		"speaker": "Kael",
+		"text": "It ends right here, Warlock! You corrupted Aethelgard, turned our own knights against us, and stole Princess Lyra from her coronation!",
+	},
+	{
+		"image": TEX_WARLOCK,
+		"speaker": "Crimson Warlock",
+		"text": "Foolish boy. Do you truly believe a mere scout can stop the Crimson Ritual? Her royal blood is already awakening a power far darker than you can comprehend!",
+	},
+	{
+		"image": TEX_WARLOCK_KAEL,
+		"speaker": "Kael",
+		"text": "I don't care what dark magic you're weaving! Once I strike you down, this curse breaks and Lyra comes home with me!",
+	},
+	{
+		"image": TEX_WARLOCK,
+		"speaker": "Crimson Warlock",
+		"text": "Hmph... such blind arrogance. Come then, Kael of Aethelgard—let my crimson flames burn that hope to ash!",
+	},
+	{
+		"image": TEX_WARLOCK_KAEL,
+		"speaker": "Kael",
+		"text": "For Aethelgard and Princess Lyra—draw your staff, Warlock!",
+	},
+]
+
+const LEVEL7_DEMONSLIME_SCRIPT_LINES := [
+	{
+		"image": TEX_DEMONSLIME,
+		"speaker": "Demon Slime",
+		"text": "ROOOAAAR! Foolish mortal... You thought that robed puppet was the mastermind? I am the true terror of the Abyssal Rift! Your princess's soul belongs to me!",
+	},
+	{
+		"image": TEX_DEMONSLIME_KAEL,
+		"speaker": "Kael",
+		"text": "Lyra! I found you! Hold on—I'm breaking you out of that cage right now!",
+	},
+	{
+		"image": TEX_DEMONSLIME,
+		"speaker": "Demon Slime",
+		"text": "You will not touch her! I shall crush your bones and consume Aethelgard in flames!",
+	},
+	{
+		"image": TEX_DEMONSLIME_KAEL,
+		"speaker": "Kael",
+		"text": "I've fought my way through the entire fortress for this moment! You won't take her from us!",
+	},
+]
+
 @onready var background_art: TextureRect = $BackgroundArt
 @onready var name_label: Label = $DialogueAnchor/NameBadge/NameLabel
 @onready var dialogue_label: RichTextLabel = $DialogueAnchor/DialogueOuterBorder/MarginContainer/DialogueInnerBorder/MarginContainer/DialogueLabel
@@ -53,6 +213,7 @@ const SCRIPT_LINES := [
 @onready var fade_overlay: ColorRect = $FadeOverlay
 @onready var cutscene_bgm_player: AudioStreamPlayer = $CutsceneBGMPlayer
 
+var _active_lines: Array = SCRIPT_LINES
 var _current_line_idx: int = 0
 var _current_texture: Texture2D = null
 var _last_speaker: String = ""
@@ -84,7 +245,22 @@ func _ready() -> void:
 		start_cutscene()
 
 
-func start_cutscene() -> void:
+func start_cutscene(level: int = 1) -> void:
+	match level:
+		3:
+			_active_lines = LEVEL3_SCRIPT_LINES
+		4:
+			_active_lines = LEVEL4_SCRIPT_LINES
+		5:
+			_active_lines = LEVEL5_SCRIPT_LINES
+		6:
+			_active_lines = LEVEL6_SCRIPT_LINES
+		7:
+			_active_lines = LEVEL7_WARLOCK_SCRIPT_LINES
+		8:
+			_active_lines = LEVEL7_DEMONSLIME_SCRIPT_LINES
+		_:
+			_active_lines = SCRIPT_LINES
 	_is_transitioning = false
 	_current_texture = null
 	_last_speaker = ""
@@ -157,7 +333,7 @@ func _handle_advance() -> void:
 
 	_play_ui_sfx("ui_popup_in", -6.0)
 	var next_idx := _current_line_idx + 1
-	if next_idx < SCRIPT_LINES.size():
+	if next_idx < _active_lines.size():
 		_show_line(next_idx)
 	else:
 		_finish_cutscene()
@@ -165,7 +341,7 @@ func _handle_advance() -> void:
 
 func _show_line(index: int) -> void:
 	_current_line_idx = index
-	var entry: Dictionary = SCRIPT_LINES[index]
+	var entry: Dictionary = _active_lines[index]
 	var tex: Texture2D = entry["image"]
 	var speaker: String = entry["speaker"]
 	var line_text: String = entry["text"]

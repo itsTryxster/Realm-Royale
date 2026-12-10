@@ -5,9 +5,14 @@ signal start_game_requested
 signal restart_requested
 signal next_level_requested
 signal debug_level_requested(level: int)
+signal debug_boss_warp_requested(level: int)
 signal boss_reward_claimed(ability_id: String)
 signal element_selected(element_id: String)
+signal level6_portal_ready
+signal level6_portal_entered
+signal level7_portal_ready
 
+const ENABLE_DEBUG_BOSS_WARP := true
 const HEART_FULL := preload("res://assets/ui/heart_full.png")
 const HEART_EMPTY := preload("res://assets/ui/heart_empty.png")
 const FULL_SWORDS_TEX := preload("res://sprites/weapons/full_swords.png")
@@ -139,6 +144,16 @@ var _bgm_tween: Tween = null
 var _level1_clear_cutscene: Control = null
 var _boss_intro_cutscene: Control = null
 var _boss_intro_played: bool = false
+var _warlock_intro_played: bool = false
+var _warlock_defeat_played: bool = false
+var _demonslime_clear_played: bool = false
+var _level3_clear_played: bool = false
+var _level6_clear_played: bool = false
+var _portal_prompt_overlay: ColorRect = null
+var _portal_prompt_title: Label = null
+var _portal_prompt_body: Label = null
+var _portal_enter_button: Button = null
+var _portal_stay_button: Button = null
 var _boss_reward_active: bool = false
 var _pending_boss_chest: bool = false
 var _element_select_active: bool = false
@@ -230,6 +245,8 @@ func _ready() -> void:
 		if _boss_intro_cutscene.has_signal(&"cutscene_finished"):
 			_boss_intro_cutscene.cutscene_finished.connect(_on_boss_intro_cutscene_finished)
 
+	_build_portal_prompt_overlay()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _rebinding_action != &"":
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -244,13 +261,36 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_rebind(_rebinding_action, event)
 			return
 
-	if event is InputEventKey and event.pressed and not event.echo and event.shift_pressed and event.physical_keycode == KEY_Z:
+	if event is InputEventKey and event.pressed and not event.echo and event.shift_pressed and (event.physical_keycode == KEY_Z or event.physical_keycode == KEY_G):
 		get_viewport().set_input_as_handled()
 		var p := get_tree().get_first_node_in_group("player")
 		if p and p.has_method("toggle_god_mode"):
 			var enabled: bool = p.toggle_god_mode()
 			show_banner("GOD MODE: ON" if enabled else "GOD MODE: OFF", Color(1.0, 0.86, 0.25) if enabled else Color(0.75, 0.8, 0.9))
 		return
+
+	if ENABLE_DEBUG_BOSS_WARP and event is InputEventKey and event.pressed and not event.echo and event.shift_pressed:
+		var warp_level := 0
+		match event.physical_keycode:
+			KEY_1:
+				warp_level = 1
+			KEY_2:
+				warp_level = 2
+			KEY_3:
+				warp_level = 3
+			KEY_4:
+				warp_level = 4
+			KEY_5:
+				warp_level = 5
+			KEY_6:
+				warp_level = 6
+			KEY_7:
+				warp_level = 7
+		if warp_level > 0:
+			get_viewport().set_input_as_handled()
+			_close_overlays_and_unpause()
+			debug_boss_warp_requested.emit(warp_level)
+			return
 
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed:
 		var debug_level := 0
@@ -274,6 +314,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_overlays_and_unpause()
 			debug_level_requested.emit(debug_level)
 			return
+
+	if _portal_prompt_overlay and _portal_prompt_overlay.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_on_portal_stay_pressed()
+		return
 
 	if _in_menu or _game_ended or _boss_reward_active or _element_select_active or (_boss_intro_cutscene and _boss_intro_cutscene.visible):
 		return
@@ -309,6 +355,11 @@ func set_dungeon_info(info: Dictionary) -> void:
 		element_select_overlay.visible = false
 	_current_level = int(info.get("level", 1))
 	_boss_intro_played = false
+	_warlock_intro_played = false
+	_warlock_defeat_played = false
+	_demonslime_clear_played = false
+	_level3_clear_played = false
+	_level6_clear_played = false
 	_play_normal_bgm_immediate()
 	_total_combat_rooms = int(info.get("combat_room_count", 0))
 	_cleared_combat_rooms = 0
@@ -339,7 +390,13 @@ func on_room_entered(room_data: Dictionary) -> void:
 		if boss_bar:
 			boss_bar.max_value = 1250
 			boss_bar.value = 1250
-		_crossfade_to(BGMTrack.BOSS)
+		if not _warlock_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
+			_warlock_intro_played = true
+			_fade_out_all_bgm()
+			get_tree().paused = true
+			_boss_intro_cutscene.start_cutscene(7)
+		else:
+			_crossfade_to(BGMTrack.BOSS)
 	elif room_data.get("kind", 0) == DungeonGenerator.RoomKind.BOSS and not room_data.get("cleared", false):
 		if boss_panel:
 			boss_panel.visible = true
@@ -349,11 +406,11 @@ func on_room_entered(room_data: Dictionary) -> void:
 			var boss_health: int = BOSS_HEALTH_BY_LEVEL[clampi(_current_level - 1, 0, BOSS_HEALTH_BY_LEVEL.size() - 1)]
 			boss_bar.max_value = boss_health
 			boss_bar.value = boss_health
-		if _current_level == 1 and not _boss_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
+		if _current_level in [1, 3, 4, 5, 6, 7] and not _boss_intro_played and _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"start_cutscene"):
 			_boss_intro_played = true
 			_fade_out_all_bgm()
 			get_tree().paused = true
-			_boss_intro_cutscene.start_cutscene()
+			_boss_intro_cutscene.start_cutscene(8 if _current_level == 7 else _current_level)
 		else:
 			_crossfade_to(BGMTrack.BOSS)
 	elif room_data.get("kind", 0) != DungeonGenerator.RoomKind.BOSS:
@@ -375,6 +432,20 @@ func on_room_cleared(room_data: Dictionary) -> void:
 		if boss_panel:
 			boss_panel.visible = false
 		_fade_out_all_bgm()
+	if room_data.get("kind", 0) == DungeonGenerator.RoomKind.BOSS and (_current_level == 3 or _current_level == 6) and not _game_ended:
+		var already_played := _level3_clear_played if _current_level == 3 else _level6_clear_played
+		if not already_played and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+			if _current_level == 3:
+				_level3_clear_played = true
+			else:
+				_level6_clear_played = true
+			get_tree().paused = true
+			_level1_clear_cutscene.start_cutscene(_current_level)
+	elif _current_level == 7 and room_data.get("kind", 0) == DungeonGenerator.RoomKind.ENTRANCE and not _warlock_defeat_played and not _game_ended:
+		if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+			_warlock_defeat_played = true
+			get_tree().paused = true
+			_level1_clear_cutscene.start_cutscene(7)
 
 func on_enemy_health_changed(enemy: Enemy, cur_hp: int, max_hp: int) -> void:
 	if not enemy.is_boss or not boss_panel:
@@ -408,13 +479,29 @@ func on_enemy_defeated(_enemy: Enemy) -> void:
 			if _pending_boss_chest and not _boss_reward_active:
 				show_banner("OPEN THE BOSS REWARD CHEST!", Color(0.95, 0.82, 0.35))
 			return
+		if _current_level == 6:
+			if not _level6_clear_played and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+				_level6_clear_played = true
+				_fade_out_all_bgm()
+				if boss_panel:
+					boss_panel.visible = false
+				get_tree().paused = true
+				_level1_clear_cutscene.start_cutscene(6)
+			else:
+				show_banner("ALL ROOMS CLEARED! ENTER THE PORTAL!", Color(0.55, 0.88, 1.0))
+			return
 		_game_ended = true
 		_fade_out_all_bgm()
 		if boss_panel:
 			boss_panel.visible = false
 		get_tree().paused = true
-		if _current_level == 1 and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
-			_level1_clear_cutscene.start_cutscene()
+		var should_play_clear := (_current_level == 1) or (_current_level == 3 and not _level3_clear_played) or (_current_level == 6 and not _level6_clear_played)
+		if should_play_clear and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+			if _current_level == 3:
+				_level3_clear_played = true
+			elif _current_level == 6:
+				_level6_clear_played = true
+			_level1_clear_cutscene.start_cutscene(_current_level)
 		else:
 			_show_win_overlay()
 
@@ -503,6 +590,19 @@ func complete_level_after_boss_reward() -> void:
 	_show_win_overlay()
 
 func on_princess_rescued() -> void:
+	if _game_ended:
+		return
+	if _current_level == 7 and not _demonslime_clear_played and _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"start_cutscene"):
+		_demonslime_clear_played = true
+		_fade_out_all_bgm()
+		if boss_panel:
+			boss_panel.visible = false
+		get_tree().paused = true
+		_level1_clear_cutscene.start_cutscene(8)
+		return
+	complete_level7_victory()
+
+func complete_level7_victory() -> void:
 	if _game_ended:
 		return
 	_game_ended = true
@@ -659,7 +759,24 @@ func _on_element_choice_pressed(element_id: String) -> void:
 	element_selected.emit(element_id)
 
 func _on_level1_clear_cutscene_finished() -> void:
-	_show_win_overlay()
+	if _current_level == 7:
+		get_tree().paused = false
+		_play_normal_bgm_immediate()
+		if _demonslime_clear_played:
+			level7_portal_ready.emit()
+			show_banner("THE PORTAL TO AETHELGARD HAS OPENED!", Color(0.55, 0.88, 1.0))
+		return
+	if _current_level == 6:
+		get_tree().paused = false
+		_play_normal_bgm_immediate()
+		level6_portal_ready.emit()
+		show_banner("THE ARCANE PORTAL HAS OPENED!", Color(0.55, 0.88, 1.0))
+		return
+	if _game_ended or (_enemies_remaining <= 0 and not _pending_boss_chest and not _boss_reward_active):
+		_show_win_overlay()
+	else:
+		get_tree().paused = false
+		_play_normal_bgm_immediate()
 
 func _show_win_overlay() -> void:
 	if win_title:
@@ -803,6 +920,8 @@ func _on_new_map_pressed() -> void:
 func _on_open_menu_pressed() -> void:
 	_cancel_rebind()
 	_stop_all_bgm_immediate()
+	if _portal_prompt_overlay:
+		_portal_prompt_overlay.visible = false
 	if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"stop_cutscene"):
 		_level1_clear_cutscene.stop_cutscene()
 	if _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"stop_cutscene"):
@@ -821,6 +940,8 @@ func _close_overlays_and_unpause() -> void:
 		boss_reward_overlay.visible = false
 	if element_select_overlay:
 		element_select_overlay.visible = false
+	if _portal_prompt_overlay:
+		_portal_prompt_overlay.visible = false
 	if _level1_clear_cutscene and _level1_clear_cutscene.has_method(&"stop_cutscene"):
 		_level1_clear_cutscene.stop_cutscene()
 	if _boss_intro_cutscene and _boss_intro_cutscene.has_method(&"stop_cutscene"):
@@ -1162,3 +1283,139 @@ func _on_reset_controls_pressed() -> void:
 			mouse_ev.button_index = btn
 			InputMap.action_add_event(action, mouse_ev)
 	_build_controls_list()
+
+func _build_portal_prompt_overlay() -> void:
+	_portal_prompt_overlay = ColorRect.new()
+	_portal_prompt_overlay.name = "PortalPromptOverlay"
+	_portal_prompt_overlay.visible = false
+	_portal_prompt_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	_portal_prompt_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portal_prompt_overlay.color = Color(0.02, 0.02, 0.04, 0.72)
+	add_child(_portal_prompt_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portal_prompt_overlay.add_child(center)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(460, 0)
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color(0.07, 0.06, 0.09, 0.94)
+	card_style.set_border_width_all(2)
+	card_style.border_color = Color(0.83, 0.64, 0.23, 0.92)
+	card_style.set_corner_radius_all(8)
+	card_style.shadow_color = Color(0, 0, 0, 0.65)
+	card_style.shadow_size = 12
+	card.add_theme_stylebox_override("panel", card_style)
+	center.add_child(card)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 32)
+	margin.add_theme_constant_override("margin_top", 26)
+	margin.add_theme_constant_override("margin_right", 32)
+	margin.add_theme_constant_override("margin_bottom", 26)
+	card.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	margin.add_child(vbox)
+
+	_portal_prompt_title = Label.new()
+	_portal_prompt_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_portal_prompt_title.add_theme_font_size_override("font_size", 26)
+	_portal_prompt_title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.28, 1.0))
+	vbox.add_child(_portal_prompt_title)
+
+	var sep := HSeparator.new()
+	vbox.add_child(sep)
+
+	_portal_prompt_body = Label.new()
+	_portal_prompt_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_portal_prompt_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_portal_prompt_body.add_theme_font_size_override("font_size", 16)
+	_portal_prompt_body.add_theme_color_override("font_color", Color(0.90, 0.88, 0.82, 1.0))
+	vbox.add_child(_portal_prompt_body)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 14)
+	vbox.add_child(btn_row)
+
+	var primary_style := StyleBoxFlat.new()
+	primary_style.bg_color = Color(0.18, 0.14, 0.12, 0.96)
+	primary_style.set_border_width_all(2)
+	primary_style.border_color = Color(0.88, 0.69, 0.27, 1.0)
+	primary_style.set_corner_radius_all(5)
+
+	var normal_style := StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.14, 0.12, 0.17, 0.92)
+	normal_style.set_border_width_all(1)
+	normal_style.border_color = Color(0.58, 0.46, 0.24, 0.85)
+	normal_style.set_corner_radius_all(5)
+
+	_portal_enter_button = Button.new()
+	_portal_enter_button.text = "Enter Portal"
+	_portal_enter_button.custom_minimum_size = Vector2(165, 42)
+	_portal_enter_button.add_theme_font_size_override("font_size", 16)
+	_portal_enter_button.add_theme_stylebox_override("normal", primary_style)
+	_portal_enter_button.pressed.connect(_on_portal_enter_pressed)
+	btn_row.add_child(_portal_enter_button)
+
+	_portal_stay_button = Button.new()
+	_portal_stay_button.text = "Stay"
+	_portal_stay_button.custom_minimum_size = Vector2(165, 42)
+	_portal_stay_button.add_theme_font_size_override("font_size", 16)
+	_portal_stay_button.add_theme_stylebox_override("normal", normal_style)
+	_portal_stay_button.pressed.connect(_on_portal_stay_pressed)
+	btn_row.add_child(_portal_stay_button)
+
+func show_level6_portal_warning(cleared_rooms: int, total_rooms: int) -> void:
+	if not _portal_prompt_overlay:
+		return
+	get_tree().paused = true
+	if _portal_prompt_title:
+		_portal_prompt_title.text = "PORTAL SEALED"
+		_portal_prompt_title.add_theme_color_override("font_color", Color(0.95, 0.55, 0.30, 1.0))
+	if _portal_prompt_body:
+		_portal_prompt_body.text = "All rooms in this dungeon must be cleared before entering the portal!\n(%d / %d rooms cleared)" % [cleared_rooms, total_rooms]
+	if _portal_enter_button:
+		_portal_enter_button.visible = false
+	if _portal_stay_button:
+		_portal_stay_button.text = "OK"
+		_portal_stay_button.grab_focus()
+	_portal_prompt_overlay.visible = true
+	if has_node("/root/SFX"):
+		get_node("/root/SFX").play("ui_back", -4.0)
+
+func show_level6_portal_choice() -> void:
+	if not _portal_prompt_overlay:
+		return
+	get_tree().paused = true
+	if _portal_prompt_title:
+		_portal_prompt_title.text = "ARCANE PORTAL"
+		_portal_prompt_title.add_theme_color_override("font_color", Color(0.55, 0.88, 1.0, 1.0))
+	if _portal_prompt_body:
+		_portal_prompt_body.text = "All rooms in the Warlock's Ossuary are cleared.\nStep through the portal into the final sanctum?"
+	if _portal_enter_button:
+		_portal_enter_button.visible = true
+		_portal_enter_button.grab_focus()
+	if _portal_stay_button:
+		_portal_stay_button.text = "Stay"
+	_portal_prompt_overlay.visible = true
+	if has_node("/root/SFX"):
+		get_node("/root/SFX").play("ui_popup_in", -4.0)
+
+func _on_portal_enter_pressed() -> void:
+	if _portal_prompt_overlay:
+		_portal_prompt_overlay.visible = false
+	if has_node("/root/SFX"):
+		get_node("/root/SFX").play("ui_countdown_go")
+	get_tree().paused = false
+	level6_portal_entered.emit()
+
+func _on_portal_stay_pressed() -> void:
+	if _portal_prompt_overlay:
+		_portal_prompt_overlay.visible = false
+	if has_node("/root/SFX"):
+		get_node("/root/SFX").play("ui_back", -4.0)
+	get_tree().paused = false

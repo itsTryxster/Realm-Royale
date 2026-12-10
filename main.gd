@@ -15,6 +15,7 @@ const CHEST_SCENE := preload("res://chest.tscn")
 var _current_level: int = 1
 var _reset_progression_next_build: bool = false
 var _pending_boss_chest_count: int = 0
+var _pending_boss_warp_level: int = 0
 
 func _ready() -> void:
 	if hud:
@@ -23,8 +24,12 @@ func _ready() -> void:
 		hud.restart_requested.connect(_on_restart_requested)
 		hud.next_level_requested.connect(_on_next_level_requested)
 		hud.debug_level_requested.connect(_on_debug_level_requested)
+		hud.debug_boss_warp_requested.connect(_on_debug_boss_warp_requested)
 		hud.boss_reward_claimed.connect(_on_boss_reward_claimed)
 		hud.element_selected.connect(_on_element_selected)
+		hud.level6_portal_ready.connect(_on_level6_portal_ready)
+		hud.level6_portal_entered.connect(_on_level6_portal_entered)
+		hud.level7_portal_ready.connect(_on_level7_portal_ready)
 	if generator:
 		generator.room_entered.connect(_on_room_entered)
 		generator.room_cleared.connect(_on_room_cleared)
@@ -52,6 +57,11 @@ func _on_debug_level_requested(level: int) -> void:
 	_current_level = clampi(level, 1, MAX_LEVEL)
 	_build_run()
 
+func _on_debug_boss_warp_requested(level: int) -> void:
+	_current_level = clampi(level, 1, MAX_LEVEL)
+	_pending_boss_warp_level = _current_level
+	_build_run()
+
 func _build_run() -> void:
 	if not generator:
 		return
@@ -64,12 +74,23 @@ func _build_run() -> void:
 	call_deferred("_wire_run_entities", info)
 
 func _wire_run_entities(info: Dictionary) -> void:
+	var warp_level := _pending_boss_warp_level
+	_pending_boss_warp_level = 0
+	var spawn_target: Vector2 = info.get("spawn_pos", Vector2(450, 440))
+	if warp_level > 0 and generator:
+		var outside_pos := generator.get_boss_entrance_outside_pos()
+		if outside_pos != Vector2.ZERO:
+			spawn_target = outside_pos
+
 	if player:
-		player.reset_for_new_run(info.get("spawn_pos", Vector2(450, 440)), _reset_progression_next_build)
+		player.reset_for_new_run(spawn_target, _reset_progression_next_build)
 	_reset_progression_next_build = false
 	if hud:
 		hud.set_dungeon_info(info)
-		if player:
+		if warp_level > 0:
+			print("[DEBUG] Warped outside Level %d Boss Room at %s" % [warp_level, str(spawn_target)])
+			hud.show_banner("DEBUG: LV %d BOSS ENTRANCE" % warp_level, Color(0.95, 0.78, 0.28))
+		elif player:
 			var elemental_unlocked: Array[String] = []
 			for elem in player.unlocked_elements:
 				if elem != "normal":
@@ -83,6 +104,12 @@ func _wire_run_entities(info: Dictionary) -> void:
 
 	if enemies_root:
 		_wire_enemy_list(enemies_root.get_children())
+	if _current_level == 6 and generator and is_instance_valid(generator.level6_portal):
+		if not generator.level6_portal.portal_interacted.is_connected(_on_level6_portal_interacted):
+			generator.level6_portal.portal_interacted.connect(_on_level6_portal_interacted)
+	if _current_level == 7 and generator and is_instance_valid(generator.level7_portal):
+		if not generator.level7_portal.portal_interacted.is_connected(_on_level7_portal_interacted):
+			generator.level7_portal.portal_interacted.connect(_on_level7_portal_interacted)
 
 func _on_room_enemies_spawned(enemies: Array[Enemy]) -> void:
 	_wire_enemy_list(enemies)
@@ -159,10 +186,39 @@ func _on_boss_reward_claimed(ability_id: String) -> void:
 		player.unlock_elemental_ability(ability_id)
 	if hud:
 		hud.set_pending_boss_chest(_pending_boss_chest_count > 0)
-		if hud.get_enemies_remaining() <= 0 and _pending_boss_chest_count <= 0:
+		if _current_level == 6:
+			hud.resume_bgm_after_reward()
+			if hud.get_enemies_remaining() <= 0 and _pending_boss_chest_count <= 0:
+				hud.show_banner("ALL ROOMS CLEARED! ENTER THE PORTAL!", Color(0.55, 0.88, 1.0))
+		elif hud.get_enemies_remaining() <= 0 and _pending_boss_chest_count <= 0:
 			hud.complete_level_after_boss_reward()
 		else:
 			hud.resume_bgm_after_reward()
+
+func _on_level6_portal_ready() -> void:
+	if _current_level == 6 and generator and is_instance_valid(generator.level6_portal):
+		generator.level6_portal.activate()
+
+func _on_level6_portal_interacted() -> void:
+	if _current_level != 6 or not generator or not hud:
+		return
+	if generator.are_all_combat_rooms_cleared():
+		hud.show_level6_portal_choice()
+	else:
+		var counts := generator.get_cleared_combat_room_counts()
+		hud.show_level6_portal_warning(counts.x, counts.y)
+
+func _on_level6_portal_entered() -> void:
+	if _current_level == 6:
+		_on_next_level_requested()
+
+func _on_level7_portal_ready() -> void:
+	if _current_level == 7 and generator and is_instance_valid(generator.level7_portal):
+		generator.level7_portal.activate()
+
+func _on_level7_portal_interacted() -> void:
+	if _current_level == 7 and hud and hud.has_method("complete_level7_victory"):
+		hud.complete_level7_victory()
 
 func _on_enemy_health_changed(enemy: Enemy, cur_hp: int, max_hp: int) -> void:
 	if hud:
